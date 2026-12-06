@@ -2,6 +2,14 @@
 
 Aktualizováno: 2026-12-06. Etapa: 0.0.5.
 
+## Distribuce iOS
+
+- Ikona z dodaného obrázku je v katalogu aplikace. Zdroj SideStore používá stejnou ikonu a metadata ze sestaveného IPA.
+- Místní Release sestavení pro iPhone vytvořilo IPA s verzí 0.0.11, buildem 7 a Bundle ID `cz.simek.tachosmirak`. Čísla byla simulována hodnotou běhu 6.
+- Další místní sestavení vytvořilo verzi 0.0.12 s buildem 8. Pro obě IPA souhlasí velikost, verze, Bundle ID a minimální iOS v distribučním zdroji.
+- Prošlo všech 47 stávajících testů. Při instalaci nové verze přes 0.0.5 na samostatném simulátoru zůstal zkušební archiv jízd shodný.
+- Místní simulace publikování pokryla první a další vydání, opakování, obnovu konceptu, starší běh i chybu při nahrávání. Skutečné publikování z větve `main` a aktualizace přes SideStore na iPhonu čekají na ověření.
+
 ## Hotovo
 
 - Záznam spuštěný v popředí podporuje příjem polohy na pozadí, s indikátorem iOS a oprávněním při používání.
