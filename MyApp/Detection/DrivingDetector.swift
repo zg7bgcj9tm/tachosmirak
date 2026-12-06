@@ -26,6 +26,7 @@ struct DrivingDetector {
     private var stoppedSince: Date?
     private var candidateRoute: [RoutePoint] = []
     private var reminderSent = false
+    var hasStopReminder: Bool { reminderSent && stoppedSince != nil }
 
     init(settings: DetectionSettings) throws {
         try settings.validate()

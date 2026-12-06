@@ -1,6 +1,6 @@
 # Stav projektu
 
-Aktualizováno: 2026-12-06. Etapa: 0.0.5.
+Aktualizováno: 2026-12-06. Etapa: 0.0.6.
 
 ## Distribuce iOS
 
@@ -12,35 +12,41 @@ Aktualizováno: 2026-12-06. Etapa: 0.0.5.
 
 ## Hotovo
 
-- Záznam spuštěný v popředí podporuje příjem polohy na pozadí, s indikátorem iOS a oprávněním při používání.
-- Nový režim v Configuration/Info.plist; archiv má ochranu umožňující zápis při zamčení po prvním odemčení.
-- Detekce stále vyžaduje GPS a Core Motion, po přerušení nové důkazy. Výpadek GPS není zastavení.
-- Atomické posouzení/spojení poslední předběžně ukončené jízdy: nejvýše 900 s (konfigurovatelné), použitelné body nejvýše 200 m od sebe. Zachované ID a body, nový úsek trasy přes přestávku.
-- Ruční konec se nespojuje. Po restartu je pokračování rozpracované jízdy výslovné, automatický režim vypnutý.
+- Hlavní ikona AppIcon z obrázku majitele (1024 × 1024, bez alfa kanálu), ručně přiřazená v Xcode; výsledný Info.plist potvrzuje ikonu pro iPhone i iPad.
+
+- Obnovena ikona auta v záhlaví úvodní obrazovky; sestavení a 59 testů po opravě úspěšné.
+- Seznam ukončených jízd od nejnovějších, detail s časem, trváním a body.
+- Mapa MapKit, oddělené úseky při mezerách a odhad zachycené vzdálenosti; bez odhadování chybějící trasy.
+- Tiché lokální upozornění při pozorovaném zastavení na pozadí, bez zvuku/odznaku/polohy. V popředí zpráva v UI. Výchozí stav vypnuto.
+- Oprávnění vyžádané tlačítkem, preference ukládaná lokálně; chyby oznámení neblokují záznam.
+- Historie reaguje na navázání jízdy pod stejným ID, časy formátované česky.
+- Dřívější detekce, pozadí a spojování zachované; schéma archivu stále 3.
 
 ## Ověření
 
-- Opakované ověření 2026-12-06: BuildProject včetně testů úspěšné, bez chyb; RunAllTests znovu 47/47. GitHub Actions tím nejsou ověřeny.
-- RunAllTests: 47 úspěšných, 0 neúspěšných, 0 přeskočených, 0 neprovedených.
-- Nové testy: příjem na pozadí, oprávnění a návrat, zákaz nevyžádaného startu na pozadí, nový Motion stav po odmlce, automatický start/spojení/konec, časové hranice, polohová návaznost, ruční konec, bodový limit, atomické ukládání a poškozený archiv.
-- Ověřen typ i hodnota UIBackgroundModes v sestavené testované aplikaci.
-- Simulátor iPhone 17: InstallAndRun úspěšný; start → Home (RunningInBackground) → návrat zachoval otevřenou jízdu i proces. Ukončení a souhrn fungují, při kontrole přibyla devátá testovací jízda bez GPS bodů. První tap na ukončení po návratu nereagoval, opakovaný uspěl. Aplikace zůstala otevřená.
-- Skutečný iPhone, GPS při zamčení, Core Motion při suspendaci, ochrana souboru při reálném zamčení, spotřeba a dlouhá jízda: neověřeno.
+- Hlavní ikona ověřena na ploše simulátoru iPhone 17: černé auto na bílém podkladu s názvem Tachošmírák. Data zachována.
+
+- BuildProject aplikace i testů úspěšné, bez chyb. Chyby kompilace při vývoji opravené před testováním.
+- RunAllTests: 59 úspěšných, 0 neúspěšných, 0 přeskočených, 0 neprovedených.
+- Nové testy: oddělení úseků a vzdálenost, prázdná trasa a jediný bod, pořadí historie, preference, zamítnutí oprávnění, selhání uložení nastavení/doručení, výpadek GPS, foreground zpráva vs. background oznámení a obsah bez zvuku i soukromých údajů.
+- RenderPreview: první pokus timeout, statický snímek ještě bez mapových dat. Interaktivní náhled na iPhone 18 Pro / iOS 27.2 následně úspěšně zobrazil podklad Apple Maps a dva úseky bez propojení mezery. Ukázková data nejsou uložená v deníku.
+- Simulátor: ruční start/stop zvýšil počet jízd z 10 na 11, česká data zobrazena správně. Původní chyba otevření detailu opravena a následně ověřena celá cesta úvod → historie → detail → seznam → úvod bez pádu. Detail bez GPS bodů ukazuje správné vysvětlení. Preference upozornění ověřena jako vypnutá.
+- Kontrola zapnutí oznámení přerušena kvůli neodpovídajícímu nástroji simulátoru; výsledek nelze považovat za úspěšný.
+- Fyzický iPhone, skutečné doručení/smazání oznámení při zamčení, GPS a Core Motion na pozadí, spotřeba a dlouhá jízda: neověřeno.
+- GitHub Actions nejsou tímto místním sestavením ověřeny.
 
 ## Známá omezení
 
-- iOS může aplikaci ukončit nebo omezit doručování. Vynucené ukončení/restart nepřekonáváme; otevřít aplikaci a pokračovat ručně.
-- Automatický režim používá polohu i mezi jízdami až do vypnutí, nutné změřit spotřebu.
-- Žádné mapy a systémová oznámení; volitelných 60 sekund zobrazí jen zprávu v UI.
-- Parametry přes API bez formuláře; načítají se při novém spuštění.
-- Limit 10 000 bodů na jízdu a přepis celého JSON archivu. Pro dlouhodobý provoz nutné vyhodnotit efektivnější ukládání.
-- Spojování je experimentální odhad; neurčuje stejné vozidlo či řidiče. Délka spojené jízdy zahrnuje přestávku.
-- Při vynuceném ukončení mohou chybět dosud neuložené body.
-- Při posunutí obrazovky zasahuje odcházející nadpis pod stavový řádek; hlavní ovládání a souhrn jsou čitelné. K doladění v etapě přehledu.
-- Drobná lokalizační odchylka systémového data v simulátoru („at“).
-- Minimum iOS 27.2; kompatibilita majitelova iPhonu nepotvrzená.
-- Verze 0.0.5 nahrána přes propojení GitHub do soukromého repozitáře zg7bgcj9tm/tachosmirak, větev main. Místní main nyní navazuje na historii origin/main; propojení a fetch uspěly s rozšířeným oprávněním.
+- Příjem po vynuceném ukončení/restartu se sám neobnoví; otevřít aplikaci a pokračovat ručně.
+- Automatická detekce používá polohu i mezi jízdami, nutné změřit spotřebu.
+- Mapový podklad vyžaduje dostupné služby Apple Maps; offline zobrazení není garantované. Archiv jízd se neodesílá.
+- Oznámení podléhají oprávnění, Soustředění a nastavení iOS. Zapnutá preference není důkaz dostupného systémového oprávnění.
+- Číselné parametry zatím přes API; v UI pouze volba tichého upozornění.
+- Limit 10 000 bodů na jízdu, přepis celého JSON a možné ztracení dosud neuložených bodů při ukončení procesu.
+- Vzdálenost je odhad z GPS; trvání zahrnuje přestávky. Spojení neurčuje řidiče ani stejné vozidlo.
+- Minimum iOS 27.2; instalace a podepisování na osobním iPhonu zatím neověřené.
+- Místní Git propojen s origin/main. Zápis přes shell může vyžadovat rozšířené oprávnění; poslední push přes shell neměl přihlášení, fungovalo propojení GitHub.
 
 ## Další úkol
 
-Majitel ověří pozadí na skutečném iPhonu podle README. Etapa 0.0.6: přehled po zaparkování, mapy a volitelná tichá oznámení. Zahájit až na další pokyn majitele.
+Ověřit verzi 0.0.6 na iPhonu podle README: záznam při zamčení, přehled skutečné trasy a volitelné tiché upozornění. Navržená etapa 0.0.7 bude řešit výsledky testu a spotřebu; zahájit až na další pokyn majitele.

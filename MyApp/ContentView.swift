@@ -5,11 +5,19 @@ struct ContentView: View {
     private let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—"
 
     var body: some View {
+        NavigationStack {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 AppHeader(version: version)
+                NavigationLink {
+                    TripHistoryView(recorder: recorder)
+                } label: {
+                    Label("Uložené jízdy (\(recorder.completedCount))", systemImage: "list.bullet.rectangle")
+                }
+                .buttonStyle(.bordered)
                 RecordingControls(recorder: recorder)
                 AutomaticControls(recorder: recorder)
+                NotificationControls(recorder: recorder)
                 TripSummary(
                     count: recorder.completedCount,
                     lastTrip: recorder.lastCompletedTrip
@@ -19,7 +27,19 @@ struct ContentView: View {
             .padding(24)
             .frame(maxWidth: .infinity)
         }
+        .navigationTitle("Tachošmírák")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .principal) {
+                Label("Tachošmírák", systemImage: "car.fill")
+                    .labelStyle(.titleAndIcon)
+                    .font(.headline)
+                    .accessibilityAddTraits(.isHeader)
+            }
+        }
         .task { recorder.load() }
+        }
+        .environment(\.locale, Locale(identifier: "cs_CZ"))
     }
 }
 
@@ -28,9 +48,6 @@ private struct AppHeader: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Label("Tachošmírák", systemImage: "car.fill")
-                .font(.largeTitle.bold())
-                .accessibilityAddTraits(.isHeader)
             Text("Osobní deník jízd autem")
                 .font(.title3)
             Text("Verze \(version) · Experimentální deník")

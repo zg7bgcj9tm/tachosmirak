@@ -2,13 +2,13 @@
 
 Osobní automatický deník jízd autem pro iPhone. Cílem je rozpoznat začátek a konec jízdy, zaznamenat trasu na pozadí a nabídnout přehled po zaparkování. Historie bude uložena pouze lokálně.
 
-Verze 0.0.5 nabízí ruční záznam a volitelnou experimentální automatickou detekci pomocí polohy a Core Motion. Příjem polohy spuštěný v otevřené aplikaci pokračuje i na pozadí. Navazující automatické jízdy posuzuje podle časového okna a blízkosti polohy. Skutečné chování při zamčení a spotřebu je nutné ověřit na iPhonu.
+Verze 0.0.6 nabízí ruční záznam a volitelnou experimentální automatickou detekci pomocí polohy a Core Motion. Příjem polohy spuštěný v otevřené aplikaci pokračuje i na pozadí. Navazující automatické jízdy posuzuje podle časového okna a blízkosti polohy. Přidává seznam uložených jízd, detail s mapou a volitelná tichá upozornění. Skutečné chování při zamčení, doručení oznámení a spotřebu je nutné ověřit na iPhonu.
 
 ## Struktura
 
 - `MyApp/MyApp.swift`: vstupní bod aplikace.
-- `MyApp/ContentView.swift`: úvodní obrazovka; verze se čte z metadat aplikace.
-- `MyApp/Assets.xcassets`: vizuální prostředky.
+- `MyApp/ContentView.swift`: úvodní obrazovka s ikonou auta v záhlaví; verze se čte z metadat aplikace.
+- `MyApp/Assets.xcassets`: vizuální prostředky, včetně hlavní ikony `AppIcon` s autem dodaným majitelem.
 - `MyApp/Models/Trip.swift`: identita jízdy, začátek, volitelný konec a kontrola časů.
 - `MyApp/Models/RoutePoint.swift`: bod trasy a filtr kvality polohy.
 - `MyApp/Models/DetectionSettings.swift`: experimentální parametry a kontrola jejich platnosti.
@@ -16,7 +16,9 @@ Verze 0.0.5 nabízí ruční záznam a volitelnou experimentální automatickou 
 - `MyApp/Recording/LocationSource.swift`: Core Location a žádost o oprávnění.
 - `MyApp/Recording/RecordingController.swift`: ruční záznam, obnova jízdy a propojení s UI.
 - `MyApp/Detection/`: stavový automat, zdroj Core Motion a ovládání automatického režimu.
-- `MyAppTests/MyAppTests.swift`, `RecordingTests.swift`, `DrivingDetectorTests.swift`, `TripContinuationTests.swift`: testy ve Swift Testing.
+- `MyApp/History/`: přehled jízd, detail a výpočet vzdálenosti uvnitř zaznamenaných úseků.
+- `MyApp/Notifications/`: tiché lokální upozornění a jeho ovládání.
+- `MyAppTests/RouteSummaryTests.swift`, `MyAppTests/MyAppTests.swift`, `RecordingTests.swift`, `DrivingDetectorTests.swift`, `TripContinuationTests.swift`: testy ve Swift Testing.
 - `Configuration/Info.plist`: režim polohy na pozadí, sloučený s generovanými metadaty při sestavení.
 - `Untitled Project.xcodeproj`: stávající projekt Xcode, schéma a target `MyApp`.
 - Dokumentace v kořeni: pravidla, plán, změny a aktuální stav.
@@ -29,7 +31,7 @@ Archiv má verzi schématu 3, stabilní UUID jízd, body trasy a nastavení. Sch
 
 Výchozí parametry: jízda 20 km/h, potvrzení pohybu 20 s, zastavení 3 km/h, upozornění po 60 s (vypnuto), předběžný konec po 180 s a spojování do 900 s. Všechny lze změnit v hodnotě `DetectionSettings` a uložit přes `saveSettings`. Rychlosti musí být konečné, mez zastavení nezáporná a nižší než mez jízdy; časy kladné a konečné, upozornění před předběžným koncem a předběžný konec před koncem okna spojování.
 
-Obrazovka nastavení je budoucí práce. Automatická detekce načítá uložené parametry při načtení deníku; po změně přes API aplikaci znovu spusť. Ruční záznam detekční prahy nepoužívá.
+Číselné parametry zatím nemají formulář; zapnutí/vypnutí tichého upozornění lze změnit na úvodní obrazovce. Automatická detekce načítá uložené parametry při načtení deníku; po změně přes API aplikaci znovu spusť. Ruční záznam detekční prahy nepoužívá.
 
 ## Experimentální automatická detekce
 
@@ -41,7 +43,25 @@ Obrazovka nastavení je budoucí práce. Automatická detekce načítá uložen�
 
 Výpadek či nepoužitelný vzorek GPS, mezera nad 30 sekund a přerušení odběru vynulují potvrzování; chybějící data nezvyšují čas nečinnosti. Core Motion posílá změny stavu, nikoli pravidelný tep. Nízká jistota nebo neznámý pohyb rozhodnutí nepotvrdí. V automatickém režimu není vzdálenostní filtr GPS, aby bylo možné sledovat také zastavení.
 
-Volitelný práh 60 sekund zatím zobrazí pouze zprávu na obrazovce, výchozí stav je vypnuto. Systémová tichá oznámení přijdou v etapě 0.0.6. Nedostupný nebo zamítnutý Core Motion ponechá k dispozici ruční režim. Simulátor neověřuje skutečnou klasifikaci jízdy; tu je nutné měřit na iPhonu.
+Volitelný práh 60 sekund zobrazí v popředí zprávu na obrazovce; na pozadí odešle lokální oznámení bez zvuku. Výchozí stav je vypnuto. Nedostupný nebo zamítnutý Core Motion ponechá k dispozici ruční režim. Simulátor neověřuje skutečnou klasifikaci jízdy; tu je nutné měřit na iPhonu.
+
+## Přehled po zaparkování
+
+Na úvodní obrazovce otevři **Uložené jízdy** a vyber jízdu. Seznam je seřazený od nejnovějších a zahrnuje pouze uložené ukončené jízdy. Při automatickém navázání se jízda dočasně vrátí mezi rozpracované a po ukončení se znovu objeví pod původním ID.
+
+Detail ukazuje začátek, konec, dobu záznamu, počet bodů a mapu uložených úseků. Doba zahrnuje zastavení i přestávky. Odhad zachycené vzdálenosti sčítá spojnice sousedních bodů pouze uvnitř úseku; není to údaj tachometru. Výpadky GPS, nové úseky a mezery nad 30 sekund se na mapě nepropojují. Bez bodů se zobrazí vysvětlení, s jediným bodem nelze určit vzdálenost.
+
+MapKit zobrazuje trasu lokálně nad podkladem Apple Maps. Načítání podkladu může používat internet a služby Apple Maps; aplikace neodesílá archiv jízd ani neprovádí serverové vyhledávání tras. Offline dostupnost podkladu není zaručena. Ukázková trasa v Xcode Preview slouží pouze k vývoji a neukládá se do historie.
+
+## Volitelné tiché upozornění
+
+1. Před vyjetím, s vypnutou automatickou detekcí a bez rozpracované jízdy, stiskni **Zapnout tiché upozornění**.
+2. Povol oznámení v systémovém dialogu. Zamítnutí ponechá novou volbu vypnutou a neblokuje ruční záznam. Pokud oprávnění odebereš později v iOS, uložení preference samo oprávnění neobnoví.
+3. Zapni automatickou detekci. Až detektor pozoruje zastavení po nastavenou dobu (výchozí 60 sekund), v popředí zobrazí zprávu; na pozadí odešle oznámení bez zvuku a odznaku. Neobsahuje polohu ani historii. Není vyžadována reakce.
+4. Upozornění není potvrzení zaparkování ani ukončení jízdy. Při rozjezdu, přerušení pozorování nebo ukončení se odstraní. Přechod mezi popředím a pozadím zahajuje nové potvrzování.
+5. Po zaparkování lze volbu zase vypnout. Preference se ukládá lokálně; číselný práh zůstává konfigurovatelný přes DetectionSettings.
+
+Není naplánován časovač, který by při výpadku GPS oznámil zastavení. Doručení závisí na oprávnění, režimu Soustředění a nastavení iOS. Chyba oznámení nezastaví ukládání jízdy. Na skutečném telefonu ověř oznámení při zamčení; během jízdy telefon neobsluhuj.
 
 ## Ruční záznam a jeho omezení
 
@@ -95,7 +115,7 @@ Ověřeno sestavení v Xcode 27.2 (27B52) pro simulátor iPhone 17 s iOS 27.2. S
 5. Na iPhonu zapni Nastavení → Soukromí a zabezpečení → Režim vývojáře (Developer Mode). Pokud je vyžadován restart, restartuj a potvrď zapnutí.
 6. V horní liště Xcode vyber svůj iPhone místo simulátoru. Pokud není dostupný, zkontroluj Window → Devices and Simulators a dokonči párování. Telefon musí splňovat minimální verzi iOS uvedenou výše.
 7. Stiskni Cmd+R a vyčkej na instalaci. Pokud telefon vyžaduje důvěru vývojářskému profilu, potvrď ji v Nastavení → Obecné → VPN a správa zařízení.
-8. Ověř název Tachošmírák, verzi 0.0.5 a stav „Připraveno k ručnímu záznamu“. Proveď nejprve krátký test na místě nebo při chůzi podle postupu výše, nikoli při obsluze telefonu za volantem.
+8. Ověř název Tachošmírák, verzi 0.0.6 a stav „Připraveno k ručnímu záznamu“. Proveď nejprve krátký test na místě nebo při chůzi podle postupu výše, nikoli při obsluze telefonu za volantem.
 9. Zkus tmavý režim, otočení telefonu a větší text v Nastavení → Zpřístupnění → Displej a velikost textu. Text musí být čitelný; obsah lze posouvat.
 
 Podepisování a spuštění na osobním iPhonu zatím nebylo ověřeno. Případnou chybu Xcode předej v přesném znění.

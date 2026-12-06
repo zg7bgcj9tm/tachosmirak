@@ -33,15 +33,31 @@ private final class FakeMotionSource: MotionSource {
 }
 
 @MainActor
+private final class FakeStopNotifications: StopNotificationService {
+    var allowed = true
+    var failDelivery = false
+    var requests = 0
+    var sends = 0
+    var cancellations = 0
+    func requestPermission() async throws -> Bool { requests += 1; return allowed }
+    func sendStopReminder() async throws {
+        if failDelivery { throw StopNotificationError.notAuthorized }
+        sends += 1
+    }
+    func cancel() { cancellations += 1 }
+}
+
+@MainActor
 private final class RecordingFixture {
     let directory = FileManager.default.temporaryDirectory
         .appendingPathComponent("RecordingTests-\(UUID().uuidString)", isDirectory: true)
     let source = FakeLocationSource()
     let motion = FakeMotionSource()
+    let notifications = FakeStopNotifications()
     let store: LocalTripStore
     var clock = Date(timeIntervalSince1970: 10_000)
     lazy var recorder = RecordingController(
-        store: store, source: source, motionSource: motion, now: { [unowned self] in self.clock }
+        store: store, source: source, motionSource: motion, notifications: notifications, now: { [unowned self] in self.clock }
     )
 
     init() throws {
@@ -176,7 +192,7 @@ struct RecordingTests {
         f.source.onPoints?([f.point()])
         await f.recorder.waitForPendingOperations()
         let source = FakeLocationSource()
-        let recovered = RecordingController(store: f.store, source: source, now: { f.clock })
+        let recovered = RecordingController(store: f.store, source: source, notifications: FakeStopNotifications(), now: { f.clock })
         recovered.load()
         await recovered.waitForPendingOperations()
         #expect(recovered.activeTrip == f.recorder.activeTrip)
@@ -456,5 +472,140 @@ struct BackgroundRecordingTests {
         }
         #expect(f.recorder.activeTrip == nil)
         #expect(try await f.store.load().trips.isEmpty)
+    }
+}
+
+@MainActor
+struct HistoryAndNotificationTests {
+    private func emit(_ f: RecordingFixture, at seconds: Double, speed: Double) async {
+        f.clock = Date(timeIntervalSince1970: 10_000 + seconds)
+        f.source.onPoints?([RoutePoint(latitude: 48, longitude: 17, timestamp: f.clock,
+            horizontalAccuracy: 5, speedMetersPerSecond: speed)])
+        await f.recorder.waitForPendingOperations()
+    }
+
+    private func prepareAutomatic(_ f: RecordingFixture, enabled: Bool, background: Bool) async throws {
+        var settings = DetectionSettings()
+        settings.stopNotificationEnabled = enabled
+        try await f.store.saveSettings(settings)
+        f.source.supportsBackgroundUpdates = true
+        f.recorder.load()
+        await f.recorder.waitForPendingOperations()
+        f.recorder.enableAutomatic()
+        if background { f.recorder.setForeground(false) }
+        f.motion.onEvidence?(MotionEvidence(kind: .automotive, receivedAt: f.clock))
+        for second in [0.0, 10, 20] { await emit(f, at: second, speed: 10) }
+        f.motion.onEvidence?(MotionEvidence(kind: .stationary, receivedAt: f.clock))
+    }
+
+    @Test func permissionOnlyRequestedOnExplicitEnableAndPreferencePersists() async throws {
+        let f = try RecordingFixture()
+        f.recorder.load()
+        await f.recorder.waitForPendingOperations()
+        #expect(f.notifications.requests == 0)
+        #expect(!f.recorder.settings.stopNotificationEnabled)
+        f.recorder.setStopNotificationsEnabled(true)
+        await f.recorder.waitForPendingOperations()
+        #expect(f.notifications.requests == 1)
+        #expect(try await f.store.load().settings.stopNotificationEnabled)
+        f.recorder.setStopNotificationsEnabled(false)
+        await f.recorder.waitForPendingOperations()
+        #expect(f.notifications.requests == 1)
+        #expect(!f.recorder.settings.stopNotificationEnabled)
+        #expect(try await !f.store.load().settings.stopNotificationEnabled)
+    }
+
+    @Test func deniedNotificationsDoNotEnableOrBlockManualRecording() async throws {
+        let f = try RecordingFixture()
+        f.notifications.allowed = false
+        f.recorder.load()
+        await f.recorder.waitForPendingOperations()
+        f.recorder.setStopNotificationsEnabled(true)
+        await f.recorder.waitForPendingOperations()
+        #expect(!f.recorder.settings.stopNotificationEnabled)
+        #expect(f.recorder.notificationIssue != nil)
+        f.recorder.start()
+        await f.recorder.waitForPendingOperations()
+        #expect(f.recorder.activeTrip != nil && f.source.isRunning)
+    }
+
+    @Test func failedSettingsSavePreservesPreference() async throws {
+        let f = try RecordingFixture()
+        f.recorder.load()
+        await f.recorder.waitForPendingOperations()
+        try Data("blocked directory".utf8).write(to: f.directory)
+        f.recorder.setStopNotificationsEnabled(true)
+        await f.recorder.waitForPendingOperations()
+        #expect(!f.recorder.settings.stopNotificationEnabled)
+        #expect(f.recorder.notificationIssue != nil)
+        #expect(!f.recorder.isBusy)
+    }
+
+    @Test func observedStopDeliversOnceAndMotionClearsReminder() async throws {
+        let f = try RecordingFixture()
+        try await prepareAutomatic(f, enabled: true, background: true)
+        for seconds in stride(from: 30.0, through: 120, by: 10) {
+            await emit(f, at: seconds, speed: 0)
+        }
+        #expect(f.notifications.sends == 1)
+        #expect(f.recorder.stopReminderVisible)
+        let cancellations = f.notifications.cancellations
+        f.motion.onEvidence?(MotionEvidence(kind: .automotive, receivedAt: f.clock))
+        #expect(!f.recorder.stopReminderVisible)
+        #expect(f.notifications.cancellations > cancellations)
+        #expect(f.recorder.activeTrip?.endedAt == nil)
+    }
+
+    @Test func foregroundStopUsesInAppMessageOnly() async throws {
+        let f = try RecordingFixture()
+        try await prepareAutomatic(f, enabled: true, background: false)
+        for seconds in stride(from: 30.0, through: 90, by: 10) {
+            await emit(f, at: seconds, speed: 0)
+        }
+        #expect(f.notifications.sends == 0)
+        #expect(f.recorder.stopReminderVisible)
+    }
+
+    @Test func disabledPreferenceAndGPSLossDoNotNotify() async throws {
+        let f = try RecordingFixture()
+        try await prepareAutomatic(f, enabled: false, background: true)
+        for seconds in stride(from: 30.0, through: 90, by: 10) {
+            await emit(f, at: seconds, speed: 0)
+        }
+        #expect(f.notifications.sends == 0 && !f.recorder.stopReminderVisible)
+        let g = try RecordingFixture()
+        try await prepareAutomatic(g, enabled: true, background: true)
+        await emit(g, at: 30, speed: 0)
+        g.source.onUnavailable?()
+        await emit(g, at: 1000, speed: 0)
+        #expect(g.notifications.sends == 0)
+        #expect(g.recorder.activeTrip?.endedAt == nil)
+    }
+
+    @Test func failedNotificationDeliveryDoesNotStopSaving() async throws {
+        let f = try RecordingFixture()
+        try await prepareAutomatic(f, enabled: true, background: true)
+        f.notifications.failDelivery = true
+        for seconds in stride(from: 30.0, through: 90, by: 10) {
+            await emit(f, at: seconds, speed: 0)
+        }
+        #expect(f.recorder.notificationIssue != nil)
+        #expect(!f.recorder.storageFailed && f.source.isRunning)
+        #expect(try await f.store.load().trips.first?.route.last?.timestamp == f.clock)
+    }
+
+    @Test func historyContainsAllCompletedTripsNewestFirst() async throws {
+        let f = try RecordingFixture()
+        let old = Trip(startedAt: f.clock.addingTimeInterval(-100), endedAt: f.clock.addingTimeInterval(-90))
+        let newer = Trip(startedAt: f.clock.addingTimeInterval(-50), endedAt: f.clock.addingTimeInterval(-40))
+        try await f.store.saveTrip(newer)
+        try await f.store.saveTrip(old)
+        await f.loadAndStart()
+        #expect(f.recorder.completedTrips.map { $0.id } == [newer.id, old.id])
+        let active = try #require(f.recorder.activeTrip)
+        f.recorder.finish()
+        await f.recorder.waitForPendingOperations()
+        #expect(f.recorder.completedTrips.map { $0.id } == [active.id, newer.id, old.id])
+        #expect(f.recorder.completedCount == 3)
     }
 }

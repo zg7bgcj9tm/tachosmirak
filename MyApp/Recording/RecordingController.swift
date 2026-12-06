@@ -9,8 +9,11 @@ final class RecordingController {
     private(set) var automaticEnabled = false
     private(set) var stopReminderVisible = false
     private(set) var activeTrip: Trip?
-    private(set) var lastCompletedTrip: Trip?
-    private(set) var completedCount = 0
+    private(set) var completedTrips: [Trip] = []
+    var lastCompletedTrip: Trip? { completedTrips.first }
+    var completedCount: Int { completedTrips.count }
+    private(set) var settings = DetectionSettings()
+    private(set) var notificationIssue: LocalizedStringResource?
     private(set) var isLoaded = false
     private(set) var isBusy = false
     private(set) var wantsRecording = false
@@ -23,6 +26,7 @@ final class RecordingController {
     @ObservationIgnored private let source: any LocationSource
     @ObservationIgnored private let motionSource: any MotionSource
     @ObservationIgnored private let now: () -> Date
+    @ObservationIgnored private let notifications: any StopNotificationService
     @ObservationIgnored private var segmentGeneration = 0
     @ObservationIgnored private var lastPointGeneration: Int?
     @ObservationIgnored private var operation: Task<Void, Never>?
@@ -36,6 +40,7 @@ final class RecordingController {
         store: LocalTripStore? = nil,
         source: (any LocationSource)? = nil,
         motionSource: (any MotionSource)? = nil,
+        notifications: (any StopNotificationService)? = nil,
         now: @escaping () -> Date = { Date() }
     ) {
         let locationSource = source ?? CoreLocationSource()
@@ -44,6 +49,7 @@ final class RecordingController {
         self.source = locationSource
         self.motionSource = activitySource
         self.now = now
+        self.notifications = notifications ?? LocalStopNotificationService()
         permission = locationSource.permission
         motionPermission = activitySource.permission
         locationSource.onPermissionChange = { [weak self] permission in
@@ -147,6 +153,7 @@ final class RecordingController {
         detectionGeneration += 1
         detector?.resetEvidence()
         stopReminderVisible = false
+        notifications.cancel()
     }
 
     func load() {
@@ -163,17 +170,46 @@ final class RecordingController {
                     problem = "Deník obsahuje více rozpracovaných jízd. Záznam nelze bezpečně spustit."
                     return
                 }
+                settings = archive.settings
                 detector = try DrivingDetector(settings: archive.settings)
                 activeTrip = unfinished.first
                 let completed = archive.trips.filter { $0.endedAt != nil }
-                completedCount = completed.count
-                lastCompletedTrip = completed.max { $0.startedAt < $1.startedAt }
+                completedTrips = completed.sorted { $0.startedAt > $1.startedAt }
                 isLoaded = true
                 storageFailed = false
                 problem = nil
             } catch {
                 problem = "Deník se nepodařilo načíst. Původní data zůstala zachována."
                 storageFailed = true
+            }
+        }
+    }
+
+    var canChangeNotifications: Bool {
+        isLoaded && !isBusy && !storageFailed && isForeground
+            && activeTrip == nil && !automaticEnabled
+    }
+
+    func setStopNotificationsEnabled(_ enabled: Bool) {
+        guard canChangeNotifications else { return }
+        isBusy = true
+        enqueue { [self] in
+            defer { isBusy = false }
+            do {
+                guard let store else { return }
+                if enabled, try await !notifications.requestPermission() {
+                    notificationIssue = "Oznámení nejsou povolena. Povol je v Nastavení → Oznámení → Tachošmírák."
+                    return
+                }
+                var updated = settings
+                updated.stopNotificationEnabled = enabled
+                try await store.saveSettings(updated)
+                settings = updated
+                detector = try DrivingDetector(settings: updated)
+                resetDetection()
+                notificationIssue = nil
+            } catch {
+                notificationIssue = "Nastavení oznámení se nepodařilo uložit nebo povolit. Záznam jízd zůstává dostupný."
             }
         }
     }
@@ -199,8 +235,7 @@ final class RecordingController {
                 guard let opened = archive.trips.first(where: { $0.endedAt == nil }) else { return }
                 trip = opened
                 let completed = archive.trips.filter { $0.endedAt != nil }
-                completedCount = completed.count
-                lastCompletedTrip = completed.max { $0.startedAt < $1.startedAt }
+                completedTrips = completed.sorted { $0.startedAt > $1.startedAt }
             } else {
                 try await store.saveTrip(candidate)
                 trip = candidate
@@ -318,6 +353,10 @@ final class RecordingController {
                 if automaticEnabled && canObserve && !isBusy
                     && receivedDetectionGeneration == detectionGeneration {
                     event = detector?.observe(point, motion: evidence, now: now(), isRecording: activeTrip != nil)
+                    if stopReminderVisible && detector?.hasStopReminder != true {
+                        stopReminderVisible = false
+                        notifications.cancel()
+                    }
                 }
                 if case let .start(startedAt, route) = event, activeTrip == nil {
                     isBusy = true
@@ -351,6 +390,13 @@ final class RecordingController {
                     isBusy = false
                 case .stopReminder:
                     stopReminderVisible = true
+                    if !isForeground && settings.stopNotificationEnabled {
+                        do {
+                            try await notifications.sendStopReminder()
+                        } catch {
+                            notificationIssue = "Tiché upozornění se nepodařilo doručit. Zkontroluj oprávnění k oznámením; záznam pokračuje."
+                        }
+                    }
                 default:
                     break
                 }
@@ -365,8 +411,9 @@ final class RecordingController {
             storageFailed = false
             problem = nil
             if trip.endedAt != nil {
-                lastCompletedTrip = trip
-                completedCount += 1
+                completedTrips.removeAll { $0.id == trip.id }
+                completedTrips.append(trip)
+                completedTrips.sort { $0.startedAt > $1.startedAt }
                 activeTrip = nil
             }
         } catch {

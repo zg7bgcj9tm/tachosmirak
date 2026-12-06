@@ -1,5 +1,18 @@
 # Historie změn
 
+## 0.0.6 – 2026-12-06
+
+- Přidána hlavní ikona aplikace z obrázku majitele v AppIcon.appiconset. Přiřazení dokončeno ručně v Xcode; ikona zahrnuta do sestavené aplikace.
+
+- Obnovena původní ikona auta vedle názvu v navigačním záhlaví úvodní obrazovky.
+- Seznam všech uložených jízd a detail s časem, trváním a počtem bodů.
+- MapKit mapa s oddělenými úseky a odhadem vzdálenosti bez spojnic přes výpadky.
+- Volitelné lokální upozornění při pozorovaném zastavení: bez zvuku, výchozí stav vypnuto, oprávnění až při zapnutí. Preference ukládána do existujícího schématu.
+- Selhání nebo zamítnutí oznámení neblokuje záznam; v popředí pouze zpráva v aplikaci.
+- NavigationStack a české formátování dat, náhled ukázkové trasy bez zápisu do deníku.
+- Opraveno otevírání detailu z historie: sjednocený způsob navigace místo kombinace hodnotových a přímých odkazů. Otevření i návrat ověřeny na simulátoru iPhone 17.
+- Sestavení úspěšné; všech 59 testů prošlo. Interaktivní Preview zobrazilo podklad a dva oddělené úseky.
+
 ## Distribuce iOS
 
 - Přidána ikona s černým automobilem z dodaného obrázku.
