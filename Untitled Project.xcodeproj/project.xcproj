@@ -41,7 +41,7 @@
         "ENABLE_USER_SELECTED_FILES": "readonly",
         "GENERATE_INFOPLIST_FILE": "YES",
         "INFOPLIST_FILE": "Configuration/Info.plist",
-        "INFOPLIST_KEY_CFBundleDisplayName": "Tachošmírák",
+        "INFOPLIST_KEY_CFBundleDisplayName": "Tachosmirak",
         "INFOPLIST_KEY_NSLocationWhenInUseUsageDescription": "Tachošmírák používá polohu k detekci a ukládání jízd do tohoto telefonu. Po zapnutí záznamu nebo detekce pokračuje i při zamčení a na pozadí.",
         "INFOPLIST_KEY_NSMotionUsageDescription": "Tachošmírák používá rozpoznání pohybu společně s polohou k experimentálnímu rozpoznání jízdy a zastavení.",
         "INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]": "YES",
