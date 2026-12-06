@@ -1,0 +1,38 @@
+# Stav projektu
+
+Aktualizováno: 2026-12-06. Etapa: 0.0.5.
+
+## Hotovo
+
+- Záznam spuštěný v popředí podporuje příjem polohy na pozadí, s indikátorem iOS a oprávněním při používání.
+- Nový režim v Configuration/Info.plist; archiv má ochranu umožňující zápis při zamčení po prvním odemčení.
+- Detekce stále vyžaduje GPS a Core Motion, po přerušení nové důkazy. Výpadek GPS není zastavení.
+- Atomické posouzení/spojení poslední předběžně ukončené jízdy: nejvýše 900 s (konfigurovatelné), použitelné body nejvýše 200 m od sebe. Zachované ID a body, nový úsek trasy přes přestávku.
+- Ruční konec se nespojuje. Po restartu je pokračování rozpracované jízdy výslovné, automatický režim vypnutý.
+
+## Ověření
+
+- BuildProject včetně testů úspěšné, bez chyb.
+- RunAllTests: 47 úspěšných, 0 neúspěšných, 0 přeskočených, 0 neprovedených.
+- Nové testy: příjem na pozadí, oprávnění a návrat, zákaz nevyžádaného startu na pozadí, nový Motion stav po odmlce, automatický start/spojení/konec, časové hranice, polohová návaznost, ruční konec, bodový limit, atomické ukládání a poškozený archiv.
+- Ověřen typ i hodnota UIBackgroundModes v sestavené testované aplikaci.
+- Simulátor iPhone 17: InstallAndRun úspěšný; start → Home (RunningInBackground) → návrat zachoval otevřenou jízdu i proces. Ukončení a souhrn fungují, při kontrole přibyla devátá testovací jízda bez GPS bodů. První tap na ukončení po návratu nereagoval, opakovaný uspěl. Aplikace zůstala otevřená.
+- Skutečný iPhone, GPS při zamčení, Core Motion při suspendaci, ochrana souboru při reálném zamčení, spotřeba a dlouhá jízda: neověřeno.
+
+## Známá omezení
+
+- iOS může aplikaci ukončit nebo omezit doručování. Vynucené ukončení/restart nepřekonáváme; otevřít aplikaci a pokračovat ručně.
+- Automatický režim používá polohu i mezi jízdami až do vypnutí, nutné změřit spotřebu.
+- Žádné mapy a systémová oznámení; volitelných 60 sekund zobrazí jen zprávu v UI.
+- Parametry přes API bez formuláře; načítají se při novém spuštění.
+- Limit 10 000 bodů na jízdu a přepis celého JSON archivu. Pro dlouhodobý provoz nutné vyhodnotit efektivnější ukládání.
+- Spojování je experimentální odhad; neurčuje stejné vozidlo či řidiče. Délka spojené jízdy zahrnuje přestávku.
+- Při vynuceném ukončení mohou chybět dosud neuložené body.
+- Při posunutí obrazovky zasahuje odcházející nadpis pod stavový řádek; hlavní ovládání a souhrn jsou čitelné. K doladění v etapě přehledu.
+- Drobná lokalizační odchylka systémového data v simulátoru („at“).
+- Minimum iOS 27.2; kompatibilita majitelova iPhonu nepotvrzená.
+- Git commit stále blokován oprávněním k .git/index.lock; ruční postup v README zahrnuje i Configuration.
+
+## Další úkol
+
+Majitel ověří pozadí na skutečném iPhonu podle README. Etapa 0.0.6: přehled po zaparkování, mapy a volitelná tichá oznámení. Zahájit až na další pokyn majitele.

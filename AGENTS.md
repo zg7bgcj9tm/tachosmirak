@@ -1,0 +1,21 @@
+# Tachošmírák – pravidla vývoje
+
+- Komunikuj s majitelem česky a srozumitelně. Technické úkony prováděj samostatně v povoleném rozsahu.
+- Pracuj po malých ověřitelných etapách. Po dokončení sjednané etapy nepokračuj automaticky dál.
+- Před změnami přečti existující soubory; nevytvářej duplicitní implementace.
+- Používej Swift a SwiftUI, nativní API a minimum závislostí. Preferuj async/await před Combine.
+- Po každé etapě sestav projekt přes Xcode a proveď dostupné testy. Chyby kompilace oprav před pokračováním.
+- Rozlišuj sestavení, automatické testy a ruční ověření. Neprovedený test není úspěšný test.
+- Jednotkové testy piš ve Swift Testing, UI testy v XCUIAutomation, až pro ně existuje smysluplné chování.
+- Aktualizuj README.md, ROADMAP.md, CHANGELOG.md a STATUS.md.
+- Historie jízd zůstává lokálně; neukládej ji na server.
+- Aplikace nesmí během jízdy vyžadovat obsluhu telefonu.
+- Výpadek GPS není zastavení vozidla. Rychlost nesmí být jediným kritériem detekce.
+- Ze samotné polohy neurčuj identitu řidiče ani styl řízení.
+- Budoucí detekční parametry musí být konfigurovatelné a experimentální:
+  - jízda 20 km/h, potvrzení pohybu 20 sekund;
+  - zastavení 3 km/h;
+  - volitelné tiché upozornění po 60 sekundách, výchozí stav vypnuto;
+  - předběžné ukončení po 180 sekundách pozorované nečinnosti;
+  - posouzení spojení navazujících jízd v okně 15 minut.
+- V etapě 0.0.1 neimplementuj GPS, Core Motion, detekci, mapy ani oznámení.

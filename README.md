@@ -1,0 +1,117 @@
+# Tachošmírák
+
+Osobní automatický deník jízd autem pro iPhone. Cílem je rozpoznat začátek a konec jízdy, zaznamenat trasu na pozadí a nabídnout přehled po zaparkování. Historie bude uložena pouze lokálně.
+
+Verze 0.0.5 nabízí ruční záznam a volitelnou experimentální automatickou detekci pomocí polohy a Core Motion. Příjem polohy spuštěný v otevřené aplikaci pokračuje i na pozadí. Navazující automatické jízdy posuzuje podle časového okna a blízkosti polohy. Skutečné chování při zamčení a spotřebu je nutné ověřit na iPhonu.
+
+## Struktura
+
+- `MyApp/MyApp.swift`: vstupní bod aplikace.
+- `MyApp/ContentView.swift`: úvodní obrazovka; verze se čte z metadat aplikace.
+- `MyApp/Assets.xcassets`: vizuální prostředky.
+- `MyApp/Models/Trip.swift`: identita jízdy, začátek, volitelný konec a kontrola časů.
+- `MyApp/Models/RoutePoint.swift`: bod trasy a filtr kvality polohy.
+- `MyApp/Models/DetectionSettings.swift`: experimentální parametry a kontrola jejich platnosti.
+- `MyApp/Persistence/LocalTripStore.swift`: čtení a změny archivu přes actor.
+- `MyApp/Recording/LocationSource.swift`: Core Location a žádost o oprávnění.
+- `MyApp/Recording/RecordingController.swift`: ruční záznam, obnova jízdy a propojení s UI.
+- `MyApp/Detection/`: stavový automat, zdroj Core Motion a ovládání automatického režimu.
+- `MyAppTests/MyAppTests.swift`, `RecordingTests.swift`, `DrivingDetectorTests.swift`, `TripContinuationTests.swift`: testy ve Swift Testing.
+- `Configuration/Info.plist`: režim polohy na pozadí, sloučený s generovanými metadaty při sestavení.
+- `Untitled Project.xcodeproj`: stávající projekt Xcode, schéma a target `MyApp`.
+- Dokumentace v kořeni: pravidla, plán, změny a aktuální stav.
+
+## Lokální data a nastavení
+
+`LocalTripStore.applicationStore()` připraví úložiště v Application Support/Tachosmirak/archive.json uvnitř kontejneru aplikace. Aplikace používá jednu instanci úložiště. API `saveTrip`, `deleteTrip`, `saveSettings` a `load` se volá pomocí async/await. Soubor vznikne při založení první jízdy a průběžně se aktualizuje.
+
+Archiv má verzi schématu 3, stabilní UUID jízd, body trasy a nastavení. Schémata 1 a 2 se načtou a převedou až při úspěšném zápisu. Chybějící trasa je prázdná, chybějící příznak předběžného konce je false. Zápis je atomický. Chybná data, neznámá verze schématu a chyba čtení nesmějí vést k přepsání historie. Složka je vyloučena ze systémové zálohy. Bez serveru a synchronizace; odinstalace aplikace může data odstranit.
+
+Výchozí parametry: jízda 20 km/h, potvrzení pohybu 20 s, zastavení 3 km/h, upozornění po 60 s (vypnuto), předběžný konec po 180 s a spojování do 900 s. Všechny lze změnit v hodnotě `DetectionSettings` a uložit přes `saveSettings`. Rychlosti musí být konečné, mez zastavení nezáporná a nižší než mez jízdy; časy kladné a konečné, upozornění před předběžným koncem a předběžný konec před koncem okna spojování.
+
+Obrazovka nastavení je budoucí práce. Automatická detekce načítá uložené parametry při načtení deníku; po změně přes API aplikaci znovu spusť. Ruční záznam detekční prahy nepoužívá.
+
+## Experimentální automatická detekce
+
+1. Před vyjetím povol polohu a stiskni **Zapnout automatickou detekci**. Povol přístup k pohybu a kondici, pokud se zobrazí systémový dotaz.
+2. Start vyžaduje současně rychlost alespoň 20 km/h a rozpoznaný pohyb autem po dobu 20 sekund. Potvrzovací body se připojí k trase.
+3. Předběžný konec vyžaduje rychlost nejvýše 3 km/h a rozpoznanou nečinnost po dobu 180 sekund. Konec se označí jako předběžný; další automatický start může navázat podle pravidel níže.
+4. Telefon během jízdy neobsluhuj. Po zaparkování zkontroluj souhrn. Po zapnutí pokračuje příjem na pozadí, iOS zobrazuje indikátor polohy. Přechod mezi popředím a pozadím vyžádá nový stav pohybu a začne nové potvrzování.
+5. Vypnutí automatické detekce ponechá otevřenou jízdu v ručním záznamu. Po restartu je automatický režim vypnutý.
+
+Výpadek či nepoužitelný vzorek GPS, mezera nad 30 sekund a přerušení odběru vynulují potvrzování; chybějící data nezvyšují čas nečinnosti. Core Motion posílá změny stavu, nikoli pravidelný tep. Nízká jistota nebo neznámý pohyb rozhodnutí nepotvrdí. V automatickém režimu není vzdálenostní filtr GPS, aby bylo možné sledovat také zastavení.
+
+Volitelný práh 60 sekund zatím zobrazí pouze zprávu na obrazovce, výchozí stav je vypnuto. Systémová tichá oznámení přijdou v etapě 0.0.6. Nedostupný nebo zamítnutý Core Motion ponechá k dispozici ruční režim. Simulátor neověřuje skutečnou klasifikaci jízdy; tu je nutné měřit na iPhonu.
+
+## Ruční záznam a jeho omezení
+
+1. Ještě před vyjetím stiskni **Povolit polohu** a zvol povolení při používání aplikace. Pro trasu je vhodná zapnutá Přesná poloha.
+2. Stiskni **Spustit jízdu před vyjetím**. Nejprve se uloží začátek, potom se zapne příjem polohy.
+3. Telefon za jízdy neobsluhuj. Po zamčení nebo přepnutí pokračuje zapnutý příjem polohy. Jeho skutečnou dostupnost určuje iOS a oprávnění; záznam není zárukou nepřerušené trasy.
+4. Až po zaparkování stiskni **Ukončit jízdu po zaparkování**. Zkontroluj souhrn a počet uložených bodů.
+5. Po restartu aplikace se rozpracovaná jízda nabídne k pokračování nebo ukončení. Příjem GPS se po restartu sám nespouští.
+
+Výpadek GPS, chybějící oprávnění ani nulová rychlost jízdu neukončují. Bez bodů je možné uložit jízdu, ale UI výslovně uvede, že trasa nebyla zachycena. Zpráva o posledním bodu není příslibem aktuální polohy.
+
+Filtr přijímá pouze platné souřadnice s nezápornou přesností nejvýše 100 m, nejvýše 30 sekund staré a ne z budoucnosti. Odstup uložených bodů je nejméně 5 sekund; Core Location má v ručním režimu distanceFilter 10 m, v automatickém režimu vzdálenostní filtr vypíná. Přerušení a mezery nad 30 sekund zahajují nový úsek trasy. Tyto hodnoty jsou technický filtr kvality, nikoli detekční prahy 20/3 km/h.
+
+Prototyp má limit 10 000 bodů na jízdu; po jeho dosažení příjem pozastaví a jízdu ponechá otevřenou. Celý JSON archiv se přepisuje, takže před dlouhodobým provozem je třeba vyhodnotit ukládání tras a změřit spotřebu. Při chybě zápisu se příjem pozastaví a poslední změny zůstávají v paměti pro opakování; při vynuceném ukončení mohou dosud neuložené body chybět.
+
+## Pozadí, restart a spojování
+
+Režim `UIBackgroundModes = [location]` a `allowsBackgroundLocationUpdates` umožňují pokračování polohy spuštěné v popředí s oprávněním při používání. Oprávnění „Vždy“ nevyžadujeme. Režim se zapne pouze ručním startem nebo zapnutím automatické detekce. Automatická detekce odebírá polohu i mezi jízdami, dokud ji nevypneš; to může zvýšit spotřebu. Pro úplné zastavení polohy vypni detekci a ukonči otevřenou jízdu.
+
+Po vynuceném ukončení nebo restartu se příjem sám neobnovuje. Otevři aplikaci a u rozpracované jízdy zvol pokračování nebo ukončení. Při odebrání oprávnění se příjem zastaví bez ukončení jízdy; nové spuštění po jeho obnovení vyžaduje návrat do aplikace. Core Motion po možné suspendaci potřebuje nový stav, nikoli odhad z dřívějšího stavu. Mezery v datech nepočítáme do potvrzování zastavení.
+
+Spojení probíhá při novém automaticky potvrzeném startu. Posuzuje se pouze poslední jízda, musí mít předběžný konec, nový začátek musí následovat nejvýše za `mergeWindowSeconds` (výchozí 900 s). Koncový a počáteční bod musí být použitelné, nejvýše 30 s od příslušného konce/začátku, s přesností nejvýše 100 m a vzdáleností nejvýše 200 m. Vzdálenost je konzervativní technická mez v `TripContinuation.maximumDistanceMeters`. Při chybějících bodech, ručním konci, překročení limitu bodů nebo nesplnění podmínek vzniká samostatná jízda.
+
+Spojení zachová původní ID, začátek a body a označí navazující trasu jako nový úsek; mezeru nedoplňuje. Rozhodnutí a zápis jsou jednou operací úložiště. Doba spojené jízdy zahrnuje i přestávku, není to čistý čas pohybu. Příznak předběžného konce popisuje způsob ukončení; po vypršení okna nezaručuje možnost spojení. Spojení neprokazuje totožnost řidiče ani stejné vozidlo.
+
+Archiv na iOS používá ochranu souboru dostupnou po prvním odemčení až do restartu, aby jej šlo aktualizovat při zamčení. Data zůstávají lokální a vyloučená ze záloh. Před prvním odemčením po restartu nejsou dostupná.
+
+## Ověření pozadí na skutečném iPhonu
+
+1. Nainstaluj aplikaci podle postupu níže. Pro test bez debuggeru ukonči běh v Xcode a otevři aplikaci ikonou na telefonu.
+2. Povol polohu při používání a Přesnou polohu. Na místě spusť ruční jízdu a počkej na první GPS bod.
+3. Zamkni telefon, projdi se několik minut venku a potom jej odemkni. Zkontroluj, zda přibyly body a čas posledního bodu. Ruční jízdu ukonči.
+4. Před testovací jízdou autem zapni automatickou detekci a povol Pohyb a kondice. Telefon během jízdy neobsluhuj; zkontroluj záznam až po bezpečném zaparkování a nejméně 3 minutách stání.
+5. Při dalším odjezdu do 15 minut ze stejného místa může jízda navázat. Po druhém zaparkování zkontroluj původní začátek a počet jízd. Výsledek závisí na skutečných datech senzorů.
+6. Ověř zvlášť restart aplikace a nabídku pokračování rozpracované jízdy. Zapiš model iPhonu, iOS, délku testu, počet bodů a případné chyby. Úspěch simulátoru nenahrazuje tento test.
+
+## Prostředí a spuštění
+
+Ověřeno sestavení v Xcode 27.2 (27B52) pro simulátor iPhone 17 s iOS 27.2. Současné minimum projektu je iOS 27.2. Kompatibilitu se starším iOS je nutné upravit a ověřit v samostatném kroku podle testovacího telefonu.
+
+1. Otevři `Untitled Project.xcodeproj` v Xcode.
+2. Nahoře vyber schéma `MyApp` a simulátor `iPhone 17`.
+3. Stiskni Cmd+R pro sestavení a spuštění.
+
+## Spuštění na skutečném iPhonu
+
+1. Připoj iPhone kabelem k Macu, odemkni jej a potvrď důvěru počítači, pokud se zobrazí dotaz.
+2. V Xcode otevři Settings → Accounts a přidej svůj Apple účet, pokud tam ještě není.
+3. V navigátoru vyber projekt, potom TARGETS → MyApp → Signing & Capabilities.
+4. Zapni Automatically manage signing a vyber svůj Team (případně Personal Team). Pokud Xcode oznámí kolizi identifikátoru, zadej unikátní Bundle Identifier, například `cz.tvojejmeno.tachosmirak`.
+5. Na iPhonu zapni Nastavení → Soukromí a zabezpečení → Režim vývojáře (Developer Mode). Pokud je vyžadován restart, restartuj a potvrď zapnutí.
+6. V horní liště Xcode vyber svůj iPhone místo simulátoru. Pokud není dostupný, zkontroluj Window → Devices and Simulators a dokonči párování. Telefon musí splňovat minimální verzi iOS uvedenou výše.
+7. Stiskni Cmd+R a vyčkej na instalaci. Pokud telefon vyžaduje důvěru vývojářskému profilu, potvrď ji v Nastavení → Obecné → VPN a správa zařízení.
+8. Ověř název Tachošmírák, verzi 0.0.5 a stav „Připraveno k ručnímu záznamu“. Proveď nejprve krátký test na místě nebo při chůzi podle postupu výše, nikoli při obsluze telefonu za volantem.
+9. Zkus tmavý režim, otočení telefonu a větší text v Nastavení → Zpřístupnění → Displej a velikost textu. Text musí být čitelný; obsah lze posouvat.
+
+Podepisování a spuštění na osobním iPhonu zatím nebylo ověřeno. Případnou chybu Xcode předej v přesném znění.
+
+## Ověření a Git
+
+V Xcode vyber schéma MyAppTests, simulátor iPhone 17 a stiskni Cmd+U. Pro běžné spuštění vrať schéma MyApp. Testy používají vlastní dočasné adresáře a falešný zdroj polohy. Ověřují parametry, ukládání, migraci, filtr GPS, oprávnění, ruční start/stop, obnovu jízdy, chyby a přechod na pozadí. Nenahrazují měření skutečné GPS ani spotřeby. Aktuální výsledky viz STATUS.md.
+
+Git je místní; vzdálený repozitář není nastaven. `.gitignore` vynechává výstupy sestavení a osobní nastavení Xcode. Změny kontroluj pomocí `git status` a `git diff`.
+
+První commit zablokovalo omezení zápisu do adresáře .git v prostředí asistenta. Dokonči jej v Terminálu:
+
+```sh
+cd "/Users/tomassimek/Library/Developer/Xcode/UntitledProjects/Untitled Project"
+git add .gitignore AGENTS.md README.md ROADMAP.md CHANGELOG.md STATUS.md MyApp MyAppTests Configuration "Untitled Project.xcodeproj"
+git commit -m "Přidat pozadí a návaznost jízd Tachošmírák 0.0.5"
+```
+
+Pokud Git požádá o identitu autora, nastav pro tento repozitář `git config user.name "Tvoje jméno"` a `git config user.email "Tvůj e-mail"`, potom zopakuj commit.
