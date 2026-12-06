@@ -100,11 +100,19 @@ Ověřeno sestavení v Xcode 27.2 (27B52) pro simulátor iPhone 17 s iOS 27.2. S
 
 Podepisování a spuštění na osobním iPhonu zatím nebylo ověřeno. Případnou chybu Xcode předej v přesném znění.
 
+## Aktualizace přes SideStore a AltStore Classic
+
+Po prvním úspěšném běhu workflow na větvi `main` přidej v SideStore nebo AltStore Classic přes **Sources → +** tuto [adresu zdroje](https://github.com/zg7bgcj9tm/tachosmirak/releases/latest/download/source.json).
+
+Každý úspěšný běh na `main` vytvoří GitHub Release s IPA, zdrojem a stejnou ikonou, jakou používá aplikace. Číslo běhu GitHub Actions zvýší verzi i číslo sestavení. Zdroj čte verzi, minimální iOS a Bundle ID z hotového IPA a používá skutečnou velikost souboru v bajtech. Při ručním spuštění na jiné větvi jsou soubory dostupné jako artefakt workflow.
+
+Aktualizuj přes stávající instalaci se stejným Apple účtem a týmem pro podepisování. Historie jízd zůstává v kontejneru aplikace a smazáním aplikace se smaže i tento kontejner. Jestli původní instalace používá jiný identifikátor nebo podpis, nejdřív ověř, zda ji SideStore nabídne aktualizovat na místě.
+
 ## Ověření a Git
 
 V Xcode vyber schéma MyAppTests, simulátor iPhone 17 a stiskni Cmd+U. Pro běžné spuštění vrať schéma MyApp. Testy používají vlastní dočasné adresáře a falešný zdroj polohy. Ověřují parametry, ukládání, migraci, filtr GPS, oprávnění, ruční start/stop, obnovu jízdy, chyby a přechod na pozadí. Nenahrazují měření skutečné GPS ani spotřeby. Aktuální výsledky viz STATUS.md.
 
-Projekt je uložen v soukromém repozitáři [zg7bgcj9tm/tachosmirak](https://github.com/zg7bgcj9tm/tachosmirak), ve větvi `main`. Verze 0.0.5 byla nahrána přes propojení GitHub. Historie jízd z telefonu není součástí repozitáře.
+Výchozí větev repozitáře [zg7bgcj9tm/tachosmirak](https://github.com/zg7bgcj9tm/tachosmirak) je `main`. SideStore potřebuje veřejně dostupný zdroj a IPA. Historie jízd z telefonu není součástí repozitáře.
 
 Místní větev `main` je nyní propojená s `origin/main` v tomto repozitáři. Historie GitHubu byla převzata bez změny zdrojových souborů a existující workflow zachováno. Pro další práci lze používat běžné `git status`, `git pull --ff-only`, commit a `git push`. Zápisy do `.git` mohou v prostředí asistenta vyžadovat rozšířené oprávnění.
 

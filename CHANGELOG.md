@@ -1,5 +1,11 @@
 # Historie změn
 
+## Distribuce iOS
+
+- Přidána ikona s černým automobilem z dodaného obrázku.
+- Běhy na větvi `main` sestaví novou verzi a pošlou do GitHub Release IPA, `source.json` a ikonu. Stálá adresa zdroje ukazuje na poslední vydání.
+- Bundle ID pro sestavení zůstává `cz.simek.tachosmirak`. Umístění ani formát místního archivu historie jízd se nemění.
+
 ## Repozitář – 2026-12-06
 
 - Nahrána verze 0.0.5, projekt Xcode, testy a dokumentace do soukromého GitHub repozitáře zg7bgcj9tm/tachosmirak, větev main.
