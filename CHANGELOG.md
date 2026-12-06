@@ -3,7 +3,8 @@
 ## Repozitář – 2026-12-06
 
 - Nahrána verze 0.0.5, projekt Xcode, testy a dokumentace do soukromého GitHub repozitáře zg7bgcj9tm/tachosmirak, větev main.
-- Místní Git v původní složce zatím není propojen s historií GitHubu.
+- Následně propojena původní pracovní složka s origin/main; převzata existující historie a zachováno workflow z GitHubu.
+- Opakované místní sestavení a všech 47 testů úspěšné.
 
 ## 0.0.5 – 2026-12-06
 

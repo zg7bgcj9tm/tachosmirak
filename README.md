@@ -106,6 +106,6 @@ V Xcode vyber schéma MyAppTests, simulátor iPhone 17 a stiskni Cmd+U. Pro bě�
 
 Projekt je uložen v soukromém repozitáři [zg7bgcj9tm/tachosmirak](https://github.com/zg7bgcj9tm/tachosmirak), ve větvi `main`. Verze 0.0.5 byla nahrána přes propojení GitHub. Historie jízd z telefonu není součástí repozitáře.
 
-Místní Git v původní složce Xcode zatím nemá commit ani nastavený remote; zápis do `.git` prostředí asistenta omezuje. Nahrání přes GitHub místní historii automaticky nepropojuje. Pro běžnou práci s push/pull lze repozitář naklonovat do nové složky a otevřít v ní `Untitled Project.xcodeproj`. Původní složku zachovej, dokud neověříš novou kopii. Před přechodem porovnej případné novější místní změny.
+Místní větev `main` je nyní propojená s `origin/main` v tomto repozitáři. Historie GitHubu byla převzata bez změny zdrojových souborů a existující workflow zachováno. Pro další práci lze používat běžné `git status`, `git pull --ff-only`, commit a `git push`. Zápisy do `.git` mohou v prostředí asistenta vyžadovat rozšířené oprávnění.
 
 `.gitignore` vynechává výstupy sestavení a osobní nastavení Xcode. Poslední provedené sestavení a testy jsou uvedené v STATUS.md; samotné nahrání na GitHub není nové spuštění testů.

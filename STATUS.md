@@ -12,7 +12,7 @@ Aktualizováno: 2026-12-06. Etapa: 0.0.5.
 
 ## Ověření
 
-- BuildProject včetně testů úspěšné, bez chyb.
+- Opakované ověření 2026-12-06: BuildProject včetně testů úspěšné, bez chyb; RunAllTests znovu 47/47. GitHub Actions tím nejsou ověřeny.
 - RunAllTests: 47 úspěšných, 0 neúspěšných, 0 přeskočených, 0 neprovedených.
 - Nové testy: příjem na pozadí, oprávnění a návrat, zákaz nevyžádaného startu na pozadí, nový Motion stav po odmlce, automatický start/spojení/konec, časové hranice, polohová návaznost, ruční konec, bodový limit, atomické ukládání a poškozený archiv.
 - Ověřen typ i hodnota UIBackgroundModes v sestavené testované aplikaci.
@@ -31,7 +31,7 @@ Aktualizováno: 2026-12-06. Etapa: 0.0.5.
 - Při posunutí obrazovky zasahuje odcházející nadpis pod stavový řádek; hlavní ovládání a souhrn jsou čitelné. K doladění v etapě přehledu.
 - Drobná lokalizační odchylka systémového data v simulátoru („at“).
 - Minimum iOS 27.2; kompatibilita majitelova iPhonu nepotvrzená.
-- Verze 0.0.5 nahrána přes propojení GitHub do soukromého repozitáře zg7bgcj9tm/tachosmirak, větev main. Místní Git zůstává bez commitu a remote; omezení zápisu do .git přetrvává. Postup přechodu na klon je v README.
+- Verze 0.0.5 nahrána přes propojení GitHub do soukromého repozitáře zg7bgcj9tm/tachosmirak, větev main. Místní main nyní navazuje na historii origin/main; propojení a fetch uspěly s rozšířeným oprávněním.
 
 ## Další úkol
 
