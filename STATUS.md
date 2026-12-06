@@ -31,7 +31,7 @@ Aktualizováno: 2026-12-06. Etapa: 0.0.5.
 - Při posunutí obrazovky zasahuje odcházející nadpis pod stavový řádek; hlavní ovládání a souhrn jsou čitelné. K doladění v etapě přehledu.
 - Drobná lokalizační odchylka systémového data v simulátoru („at“).
 - Minimum iOS 27.2; kompatibilita majitelova iPhonu nepotvrzená.
-- Git commit stále blokován oprávněním k .git/index.lock; ruční postup v README zahrnuje i Configuration.
+- Verze 0.0.5 nahrána přes propojení GitHub do soukromého repozitáře zg7bgcj9tm/tachosmirak, větev main. Místní Git zůstává bez commitu a remote; omezení zápisu do .git přetrvává. Postup přechodu na klon je v README.
 
 ## Další úkol
 

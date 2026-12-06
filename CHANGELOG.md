@@ -1,5 +1,10 @@
 # Historie změn
 
+## Repozitář – 2026-12-06
+
+- Nahrána verze 0.0.5, projekt Xcode, testy a dokumentace do soukromého GitHub repozitáře zg7bgcj9tm/tachosmirak, větev main.
+- Místní Git v původní složce zatím není propojen s historií GitHubu.
+
 ## 0.0.5 – 2026-12-06
 
 - Režim polohy na pozadí s viditelným indikátorem a startem v popředí.

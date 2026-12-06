@@ -104,14 +104,8 @@ Podepisování a spuštění na osobním iPhonu zatím nebylo ověřeno. Přípa
 
 V Xcode vyber schéma MyAppTests, simulátor iPhone 17 a stiskni Cmd+U. Pro běžné spuštění vrať schéma MyApp. Testy používají vlastní dočasné adresáře a falešný zdroj polohy. Ověřují parametry, ukládání, migraci, filtr GPS, oprávnění, ruční start/stop, obnovu jízdy, chyby a přechod na pozadí. Nenahrazují měření skutečné GPS ani spotřeby. Aktuální výsledky viz STATUS.md.
 
-Git je místní; vzdálený repozitář není nastaven. `.gitignore` vynechává výstupy sestavení a osobní nastavení Xcode. Změny kontroluj pomocí `git status` a `git diff`.
+Projekt je uložen v soukromém repozitáři [zg7bgcj9tm/tachosmirak](https://github.com/zg7bgcj9tm/tachosmirak), ve větvi `main`. Verze 0.0.5 byla nahrána přes propojení GitHub. Historie jízd z telefonu není součástí repozitáře.
 
-První commit zablokovalo omezení zápisu do adresáře .git v prostředí asistenta. Dokonči jej v Terminálu:
+Místní Git v původní složce Xcode zatím nemá commit ani nastavený remote; zápis do `.git` prostředí asistenta omezuje. Nahrání přes GitHub místní historii automaticky nepropojuje. Pro běžnou práci s push/pull lze repozitář naklonovat do nové složky a otevřít v ní `Untitled Project.xcodeproj`. Původní složku zachovej, dokud neověříš novou kopii. Před přechodem porovnej případné novější místní změny.
 
-```sh
-cd "/Users/tomassimek/Library/Developer/Xcode/UntitledProjects/Untitled Project"
-git add .gitignore AGENTS.md README.md ROADMAP.md CHANGELOG.md STATUS.md MyApp MyAppTests Configuration "Untitled Project.xcodeproj"
-git commit -m "Přidat pozadí a návaznost jízd Tachošmírák 0.0.5"
-```
-
-Pokud Git požádá o identitu autora, nastav pro tento repozitář `git config user.name "Tvoje jméno"` a `git config user.email "Tvůj e-mail"`, potom zopakuj commit.
+`.gitignore` vynechává výstupy sestavení a osobní nastavení Xcode. Poslední provedené sestavení a testy jsou uvedené v STATUS.md; samotné nahrání na GitHub není nové spuštění testů.
