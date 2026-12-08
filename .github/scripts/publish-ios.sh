@@ -29,8 +29,8 @@ build=$(jq -er '.apps[0].versions[0].buildVersion' "$distribution/source.json")
 if [[ $state != true ]]; then
   # Create the tag at the commit that actually produced the IPA.
   gh release create "$tag" --target "$GITHUB_SHA" --draft \
-    --title "Tachošmírák $version ($build)" --generate-notes
+    --title "TachoSpy $version ($build)" --generate-notes
 fi
-gh release upload "$tag" "$distribution/Tachosmirak.ipa" \
+gh release upload "$tag" "$distribution/TachoSpy.ipa" \
   "$distribution/source.json" "$distribution/icon.png" --clobber
 gh release edit "$tag" --draft=false --latest="$latest"

@@ -2,6 +2,26 @@
 
 Aktualizováno: 2026-12-08. Verze aplikace: 0.0.7.
 
+## Etapa 0.0.8 – automatická část dokončena
+
+- Přidány tři testy dlouhé jízdy, GPS výpadku po upozornění a opakovaného zastavení. Produkční chování beze změny.
+- BuildProject: úspěšné sestavení aplikace a testů bez chyb. RunAllTests: 70 úspěšných, 0 neúspěšných, 0 přeskočených, 0 neprovedených.
+- README obsahuje postup ručního ověření na iPhonu. Doručení oznámení, fyzické senzory a spotřeba v této etapě neověřeny.
+- Funkční verze zůstává 0.0.7. Změny této etapy dosud nepublikovány.
+
+## TachoSpy – aktuální přejmenování
+
+- Projekt TachoSpy.xcodeproj, schéma TachoSpy, modul TachoSpy, produkt TachoSpy.app a zdroje TachoSpy/. Testovací zdroje TachoSpyTests/.
+- Název na ploše, v UI, oprávněních a distribuci změněn; ikona auta zachována.
+- BuildProject: úspěch bez chyb. RunAllTests: 67 prošlo, 0 selhalo, 0 přeskočeno, 0 neprovedeno.
+- Bundle ID, lokální archiv, identifikátory oznámení a SideStore zachovány.
+- Zbývá ručně přejmenovat targety TACHOŠMÍRÁK a MyAppTests podle README; nástroje tuto operaci nenabízejí.
+- Repozitář a pracovní kořenová složka mají původní název. Nové změny zatím nejsou publikované, SideStore je ještě nenabízí.
+- Simulátor iPhone 17: název TachoSpy a ikona auta správně na ploše i v aplikaci; historie se otevírá. Tato instalace již před změnou měla 0 jízd, zachování skutečné historie tedy tímto neověřeno. Starší samostatná instalace Tachošmírák nebyla mazána.
+- Generátor SideStore ověřen se syntetickým IPA: nový název, ikona, odkaz TachoSpy.ipa, stabilní identifikátor zdroje a číslování; syntaxe publikačního shell skriptu platná. Nejde o skutečné Release sestavení ani publikování.
+- Fyzický iPhone a skutečná aktualizace přes SideStore po přejmenování neověřeny.
+- Níže jsou historické výsledky předchozích etap; jejich původní názvy popisují tehdejší stav.
+
 ## Etapa 0.0.7
 
 - Přidán formulář Nastavení detekce, kontrola hodnot, obnova prahů a výslovné lokální uložení. Prahy se mění jen mimo záznam/detekci; chyby zápisu zachovávají původní nastavení.
@@ -68,4 +88,4 @@ Aktualizováno: 2026-12-08. Verze aplikace: 0.0.7.
 
 ## Další úkol
 
-Ověřit na iPhonu změnu a opětovné načtení nastavení, návrat bez uložení a obnovení prahů podle README. Etapu 0.0.8 zahájit až na další pokyn majitele.
+Provést protokol 0.0.8 z README na iPhonu a zaznamenat výsledky. Podle výsledků vybrat případnou opravu; další funkční etapu nezahajovat automaticky.

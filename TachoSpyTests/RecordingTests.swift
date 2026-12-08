@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MyApp
+@testable import TachoSpy
 
 @MainActor
 private final class FakeLocationSource: LocationSource {

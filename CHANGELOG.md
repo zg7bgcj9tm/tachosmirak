@@ -1,5 +1,19 @@
 # Historie změn
 
+## 0.0.8 – automatická část ověřování, 2026-12-08
+
+- Tři regresní scénáře: dvouhodinová jízda s kolonou, nové potvrzování po GPS výpadku po upozornění a opakované zastavení po rozjezdu.
+- Doplněn protokol testování na iPhonu včetně omezení měření baterie a dočasného oznámení.
+- BuildProject úspěšný, 70 testů prošlo. Produkční kód ani verze 0.0.7 se nemění. Reálné senzory a spotřeba zatím neověřeny.
+
+## TachoSpy – přejmenování 2026-12-08
+
+- Nový název v aplikaci, systémových oprávněních, projektu, schématu, Swift modulu a zdrojových složkách.
+- Distribuce připravena na TachoSpy.ipa a nový název zdroje SideStore. Výběr aplikace pro číslování podle stabilního Bundle ID.
+- Zachován identifikátor instalace, archiv, oznámení a URL zdroje kvůli kompatibilitě.
+- Interní názvy targetů ještě vyžadují ruční přejmenování v Xcode; postup v README.
+- BuildProject a 67 testů úspěšné. Název a ikona ověřeny na simulátoru, generátor SideStore se syntetickým IPA. Nové vydání zatím nepublikováno.
+
 ## Příprava distribuce 0.0.7 – 2026-12-08
 
 - Nahrazeno neplatné workflow swift build/test kontrolou projektu Xcode; zahrnuto přejmenování projektu a distribučních cest.

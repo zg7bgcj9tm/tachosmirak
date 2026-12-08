@@ -1,4 +1,4 @@
-# Tachošmírák
+# TachoSpy
 
 Osobní automatický deník jízd autem pro iPhone. Cílem je rozpoznat začátek a konec jízdy, zaznamenat trasu na pozadí a nabídnout přehled po zaparkování. Historie bude uložena pouze lokálně.
 
@@ -6,21 +6,21 @@ Verze 0.0.7 nabízí ruční záznam a volitelnou experimentální automatickou 
 
 ## Struktura
 
-- `TACHOŠMÍRÁK/MyApp.swift`: vstupní bod aplikace.
-- `TACHOŠMÍRÁK/ContentView.swift`: úvodní obrazovka s ikonou auta v záhlaví; verze se čte z metadat aplikace.
-- `TACHOŠMÍRÁK/Assets.xcassets`: vizuální prostředky, včetně hlavní ikony `AppIcon` s autem dodaným majitelem.
-- `TACHOŠMÍRÁK/Models/Trip.swift`: identita jízdy, začátek, volitelný konec a kontrola časů.
-- `TACHOŠMÍRÁK/Models/RoutePoint.swift`: bod trasy a filtr kvality polohy.
-- `TACHOŠMÍRÁK/Models/DetectionSettings.swift`: experimentální parametry a kontrola jejich platnosti.
-- `TACHOŠMÍRÁK/Persistence/LocalTripStore.swift`: čtení a změny archivu přes actor.
-- `TACHOŠMÍRÁK/Recording/LocationSource.swift`: Core Location a žádost o oprávnění.
-- `TACHOŠMÍRÁK/Recording/RecordingController.swift`: ruční záznam, obnova jízdy a propojení s UI.
-- `TACHOŠMÍRÁK/Detection/`: stavový automat, zdroj Core Motion a ovládání automatického režimu.
-- `TACHOŠMÍRÁK/History/`: přehled jízd, detail a výpočet vzdálenosti uvnitř zaznamenaných úseků.
-- `TACHOŠMÍRÁK/Notifications/`: tiché lokální upozornění a jeho ovládání.
-- `MyAppTests/RouteSummaryTests.swift`, `MyAppTests/MyAppTests.swift`, `RecordingTests.swift`, `DrivingDetectorTests.swift`, `TripContinuationTests.swift`: testy ve Swift Testing.
+- `TachoSpy/TachoSpyApp.swift`: vstupní bod aplikace.
+- `TachoSpy/ContentView.swift`: úvodní obrazovka s ikonou auta v záhlaví; verze se čte z metadat aplikace.
+- `TachoSpy/Assets.xcassets`: vizuální prostředky, včetně hlavní ikony `AppIcon` s autem dodaným majitelem.
+- `TachoSpy/Models/Trip.swift`: identita jízdy, začátek, volitelný konec a kontrola časů.
+- `TachoSpy/Models/RoutePoint.swift`: bod trasy a filtr kvality polohy.
+- `TachoSpy/Models/DetectionSettings.swift`: experimentální parametry a kontrola jejich platnosti.
+- `TachoSpy/Persistence/LocalTripStore.swift`: čtení a změny archivu přes actor.
+- `TachoSpy/Recording/LocationSource.swift`: Core Location a žádost o oprávnění.
+- `TachoSpy/Recording/RecordingController.swift`: ruční záznam, obnova jízdy a propojení s UI.
+- `TachoSpy/Detection/`: stavový automat, zdroj Core Motion a ovládání automatického režimu.
+- `TachoSpy/History/`: přehled jízd, detail a výpočet vzdálenosti uvnitř zaznamenaných úseků.
+- `TachoSpy/Notifications/`: tiché lokální upozornění a jeho ovládání.
+- `TachoSpyTests/RouteSummaryTests.swift`, `TachoSpyTests/TachoSpyTests.swift`, `RecordingTests.swift`, `DrivingDetectorTests.swift`, `TripContinuationTests.swift`: testy ve Swift Testing.
 - `Configuration/Info.plist`: režim polohy na pozadí, sloučený s generovanými metadaty při sestavení.
-- `TACHOŠMÍRÁK.xcodeproj`: stávající projekt Xcode, schéma a target `TACHOŠMÍRÁK`.
+- `TachoSpy.xcodeproj`: stávající projekt Xcode, schéma `TachoSpy`; interní target zatím `TACHOŠMÍRÁK`.
 - Dokumentace v kořeni: pravidla, plán, změny a aktuální stav.
 
 ## Lokální data a nastavení
@@ -109,8 +109,8 @@ Archiv na iOS používá ochranu souboru dostupnou po prvním odemčení až do 
 
 Ověřeno sestavení v Xcode 27.2 (27B52) pro simulátor iPhone 17 s iOS 27.2. Současné minimum projektu je iOS 27.2. Kompatibilitu se starším iOS je nutné upravit a ověřit v samostatném kroku podle testovacího telefonu.
 
-1. Otevři `TACHOŠMÍRÁK.xcodeproj` v Xcode.
-2. Nahoře vyber schéma `TACHOŠMÍRÁK` a simulátor `iPhone 17`.
+1. Otevři `TachoSpy.xcodeproj` v Xcode.
+2. Nahoře vyber schéma `TachoSpy` a simulátor `iPhone 17`.
 3. Stiskni Cmd+R pro sestavení a spuštění.
 
 ## Spuštění na skutečném iPhonu
@@ -122,7 +122,7 @@ Ověřeno sestavení v Xcode 27.2 (27B52) pro simulátor iPhone 17 s iOS 27.2. S
 5. Na iPhonu zapni Nastavení → Soukromí a zabezpečení → Režim vývojáře (Developer Mode). Pokud je vyžadován restart, restartuj a potvrď zapnutí.
 6. V horní liště Xcode vyber svůj iPhone místo simulátoru. Pokud není dostupný, zkontroluj Window → Devices and Simulators a dokonči párování. Telefon musí splňovat minimální verzi iOS uvedenou výše.
 7. Stiskni Cmd+R a vyčkej na instalaci. Pokud telefon vyžaduje důvěru vývojářskému profilu, potvrď ji v Nastavení → Obecné → VPN a správa zařízení.
-8. Ověř název Tachošmírák, verzi 0.0.7 a stav „Připraveno k ručnímu záznamu“. Proveď nejprve krátký test na místě nebo při chůzi podle postupu výše, nikoli při obsluze telefonu za volantem.
+8. Ověř název TachoSpy, verzi 0.0.7 a stav „Připraveno k ručnímu záznamu“. Proveď nejprve krátký test na místě nebo při chůzi podle postupu výše, nikoli při obsluze telefonu za volantem.
 9. Zkus tmavý režim, otočení telefonu a větší text v Nastavení → Zpřístupnění → Displej a velikost textu. Text musí být čitelný; obsah lze posouvat.
 
 Podepisování a spuštění na osobním iPhonu zatím nebylo ověřeno. Případnou chybu Xcode předej v přesném znění.
@@ -137,10 +137,40 @@ Aktualizuj přes stávající instalaci se stejným Apple účtem a týmem pro p
 
 ## Ověření a Git
 
-V Xcode vyber schéma TACHOŠMÍRÁK, simulátor iPhone 17 a stiskni Cmd+U. Schéma obsahuje target MyAppTests; běžné spuštění je Cmd+R. Testy používají vlastní dočasné adresáře a falešný zdroj polohy. Ověřují parametry, ukládání, migraci, filtr GPS, oprávnění, ruční start/stop, obnovu jízdy, chyby a přechod na pozadí. Nenahrazují měření skutečné GPS ani spotřeby. Aktuální výsledky viz STATUS.md.
+V Xcode vyber schéma TachoSpy, simulátor iPhone 17 a stiskni Cmd+U. Schéma obsahuje target MyAppTests; běžné spuštění je Cmd+R. Testy používají vlastní dočasné adresáře a falešný zdroj polohy. Ověřují parametry, ukládání, migraci, filtr GPS, oprávnění, ruční start/stop, obnovu jízdy, chyby a přechod na pozadí. Nenahrazují měření skutečné GPS ani spotřeby. Aktuální výsledky viz STATUS.md.
 
 Výchozí větev repozitáře [zg7bgcj9tm/tachosmirak](https://github.com/zg7bgcj9tm/tachosmirak) je `main`. SideStore potřebuje veřejně dostupný zdroj a IPA. Historie jízd z telefonu není součástí repozitáře.
 
 Místní větev `main` je nyní propojená s `origin/main` v tomto repozitáři. Historie GitHubu byla převzata bez změny zdrojových souborů a existující workflow zachováno. Pro další práci lze používat běžné `git status`, `git pull --ff-only`, commit a `git push`. Zápisy do `.git` mohou v prostředí asistenta vyžadovat rozšířené oprávnění.
 
 `.gitignore` vynechává výstupy sestavení a osobní nastavení Xcode. Poslední provedené sestavení a testy jsou uvedené v STATUS.md; samotné nahrání na GitHub není nové spuštění testů.
+
+## Přejmenování na TachoSpy (2026-12-08)
+
+Název aplikace, Swift modul, schéma, projekt, zdrojové složky a distribuční IPA jsou TachoSpy. Ikona auta zůstává stejná. Verze funkční etapy zůstává 0.0.7; distribuční číslo zvyšuje GitHub Actions.
+
+Kvůli kompatibilitě zůstávají Bundle ID `cz.simek.tachosmirak`, archiv `Application Support/Tachosmirak/archive.json`, identifikátor oznámení a identifikátor zdroje SideStore. Repozitář a jeho URL zůstávají `zg7bgcj9tm/tachosmirak`, aby fungoval dosavadní zdroj. Kořenová pracovní složka na Macu má zatím původní jméno.
+
+Dostupné nástroje Xcode nepodporují přejmenování targetů. Pro dokončení interních názvů:
+
+1. V navigátoru Xcode vyber modrou ikonu projektu TachoSpy.
+2. V seznamu TARGETS vyber TACHOŠMÍRÁK, stiskni Return a přejmenuj na TachoSpy.
+3. Stejně přejmenuj MyAppTests na TachoSpyTests. Pokud Xcode nabídne přejmenování souvisejících položek, zkontroluj, že nemění Bundle Identifier.
+4. Zvol schéma TachoSpy, proveď Cmd+B a Cmd+U. Po tomto ručním kroku je nutná nová kontrola sestavení a testů.
+
+Aktualizaci přes SideStore ověř instalací přes stávající aplikaci: název TachoSpy, ikona auta, původní jízdy a nastavení. Aplikaci před aktualizací nemaž.
+
+## Etapa 0.0.8 – protokol ověření na iPhonu
+
+Automatické scénáře ověřují stavový automat se syntetickými daty: dvouhodinovou jízdu včetně pomalé kolony, nový interval potvrzování po výpadku GPS a nové upozornění po opětovném rozjezdu. Neověřují skutečné senzory, spotřebu ani systémové doručení oznámení. Funkční verze aplikace zůstává 0.0.7, tato část etapy mění testy a dokumentaci.
+
+Přípravu i kontrolu prováděj pouze při bezpečném stání. Za jízdy telefon neobsluhuj.
+
+1. Zapiš model iPhonu, iOS, verzi a build aplikace, stav baterie a čas. Poznamenej nabíjení, úsporný režim a Soustředění. Ověř původní historii a uložené prahy; pro první pokus použij výchozí hodnoty.
+2. Před vyjetím povol přesnou polohu a pohyb, zapni automatickou detekci, zamkni telefon. Pro první pokus ponech upozornění vypnuté.
+3. Po jízdě dlouhé přibližně 30–60 minut bezpečně zaparkuj. Nech telefon alespoň 3 minuty zamčený a v klidu. Potom zkontroluj uloženou jízdu, začátek, konec, mapu a případné mezery. Poznamenej čas a baterii. Změnu procent ber jako orientační pozorování; další aplikace, signál i nabíjení ji ovlivňují.
+4. Při dalším pokusu před jízdou zapni tiché upozornění a povol oznámení. Po zaparkování nech telefon zamčený alespoň 3 minuty. Potom zkontroluj centrum oznámení. Upozornění je dočasné a při předběžném ukončení se odstraní; samotná nepřítomnost po 3 minutách nedokazuje chybu doručení. Pro přímou kontrolu se podívej po přibližně 60–120 sekundách stání, stále před ukončením.
+5. Pokud trasa přirozeně vede místem bez GPS, po zaparkování ověř, že mezera není spojena smyšlenou trasou a jízda neskončila jen kvůli chybějícím datům. GPS záměrně nevypínej za jízdy.
+6. Po ukončení jízdy aplikaci zavři a znovu otevři. Ověř historii a nastavení. Neodinstalovávej ji.
+
+Výsledek zaznamenej pro každý scénář jako prošlo / selhalo / neprovedeno. Při problému napiš očekávaný a skutečný výsledek, přibližné časy, verzi a stav oprávnění. Přesnou trasu ani adresy není nutné sdílet. Zkoušku spotřeby opakuj za srovnatelných podmínek; jeden průjezd není měření dlouhodobé spolehlivosti.

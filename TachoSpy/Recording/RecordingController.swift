@@ -239,7 +239,7 @@ final class RecordingController {
             defer { isBusy = false }
             do {
                 if enabled, try await !notifications.requestPermission() {
-                    notificationIssue = "Oznámení nejsou povolena. Povol je v Nastavení → Oznámení → Tachošmírák."
+                    notificationIssue = "Oznámení nejsou povolena. Povol je v Nastavení → Oznámení → TachoSpy."
                     return
                 }
                 var updated = settings

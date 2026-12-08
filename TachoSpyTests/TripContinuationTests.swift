@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MyApp
+@testable import TachoSpy
 
 struct TripContinuationTests {
     private let origin = Date(timeIntervalSince1970: 10_000)

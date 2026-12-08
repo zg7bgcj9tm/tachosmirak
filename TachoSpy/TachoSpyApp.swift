@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct MyApp: App {
+struct TachoSpyApp: App {
     @State private var recorder = RecordingController()
     @Environment(\.scenePhase) private var scenePhase
 

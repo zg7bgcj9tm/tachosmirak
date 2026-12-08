@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 import UserNotifications
-@testable import MyApp
+@testable import TachoSpy
 
 struct RouteSummaryTests {
     private func point(_ time: Double, longitude: Double = 17, boundary: Bool = false) -> RoutePoint {

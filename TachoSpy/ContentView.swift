@@ -34,11 +34,11 @@ struct ContentView: View {
             .padding(24)
             .frame(maxWidth: .infinity)
         }
-        .navigationTitle("Tachošmírák")
+        .navigationTitle("TachoSpy")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .principal) {
-                Label("Tachošmírák", systemImage: "car.fill")
+                Label("TachoSpy", systemImage: "car.fill")
                     .labelStyle(.titleAndIcon)
                     .font(.headline)
                     .accessibilityAddTraits(.isHeader)
@@ -161,7 +161,7 @@ private struct PermissionControls: View {
                 Button("Povolit polohu") { recorder.requestPermission() }
                     .buttonStyle(.bordered)
             case .denied, .restricted:
-                Text("Poloha není povolena. Před vyjetím ji můžeš povolit v Nastavení → Soukromí a zabezpečení → Polohové služby → Tachošmírák. Při systémovém omezení změnu nemusí být možné provést.")
+                Text("Poloha není povolena. Před vyjetím ji můžeš povolit v Nastavení → Soukromí a zabezpečení → Polohové služby → TachoSpy. Při systémovém omezení změnu nemusí být možné provést.")
             case .authorized:
                 Text("Poloha povolena. Pro použitelnou trasu zapni také Přesnou polohu v Nastavení.")
                     .font(.footnote)

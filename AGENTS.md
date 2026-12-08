@@ -1,4 +1,4 @@
-# Tachošmírák – pravidla vývoje
+# TachoSpy – pravidla vývoje
 
 - Komunikuj s majitelem česky a srozumitelně. Technické úkony prováděj samostatně v povoleném rozsahu.
 - Pracuj po malých ověřitelných etapách. Po dokončení sjednané etapy nepokračuj automaticky dál.

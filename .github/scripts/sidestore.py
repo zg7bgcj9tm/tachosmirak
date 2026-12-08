@@ -11,7 +11,7 @@ from zipfile import ZipFile
 
 
 BUNDLE_ID = "cz.simek.tachosmirak"
-ASSETS = Path("TACHOŠMÍRÁK/Assets.xcassets")
+ASSETS = Path("TachoSpy/Assets.xcassets")
 
 
 def version_tuple(version):
@@ -23,7 +23,7 @@ def version_tuple(version):
 def set_build_versions():
     settings = next(
         entry["buildSettings"] for entry in json.load(sys.stdin)
-        if entry["target"] == "TACHOŠMÍRÁK"
+        if entry["buildSettings"].get("PRODUCT_BUNDLE_IDENTIFIER") == BUNDLE_ID
     )
     major, minor, patch = version_tuple(settings["MARKETING_VERSION"])
     run_number = int(os.environ["GITHUB_RUN_NUMBER"])
@@ -43,7 +43,7 @@ def read_app(ipa):
 
 
 def generate_source(directory):
-    ipa = directory / "Tachosmirak.ipa"
+    ipa = directory / "TachoSpy.ipa"
     app = read_app(ipa)
     if app["CFBundleIdentifier"] != BUNDLE_ID:
         raise ValueError(f"Unexpected Bundle ID: {app['CFBundleIdentifier']}")
@@ -66,12 +66,12 @@ def generate_source(directory):
         "version": app["CFBundleShortVersionString"],
         "buildVersion": app["CFBundleVersion"],
         "date": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "downloadURL": f"{release}/Tachosmirak.ipa",
+        "downloadURL": f"{release}/TachoSpy.ipa",
         "size": ipa.stat().st_size,
         "minOSVersion": app["MinimumOSVersion"],
     }
     source = {
-        "name": "Tachošmírák",
+        "name": "TachoSpy",
         "identifier": f"{BUNDLE_ID}.source",
         "sourceURL": f"{repo}/releases/latest/download/source.json",
         "apps": [{

@@ -1,11 +1,11 @@
 import Foundation
 import Testing
-@testable import MyApp
+@testable import TachoSpy
 
-struct MyAppTests {
+struct TachoSpyTests {
     private func temporaryDirectory() -> URL {
         FileManager.default.temporaryDirectory
-            .appendingPathComponent("TachosmirakTests-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("TachoSpyTests-\(UUID().uuidString)", isDirectory: true)
     }
 
     @Test func defaultSettingsMatchProductRequirements() throws {

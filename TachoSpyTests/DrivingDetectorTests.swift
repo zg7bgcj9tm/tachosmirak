@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MyApp
+@testable import TachoSpy
 
 struct DrivingDetectorTests {
     private let origin = Date(timeIntervalSince1970: 10_000)
@@ -112,5 +112,60 @@ struct DrivingDetectorTests {
         let event = detector.observe(point(10), motion: motion(.automotive),
                                      now: origin.addingTimeInterval(10), isRecording: false)
         #expect(event != nil)
+    }
+
+    @Test func twoHourDriveDoesNotEndWithoutStationaryEvidence() throws {
+        var settings = DetectionSettings()
+        settings.stopNotificationEnabled = true
+        var detector = try DrivingDetector(settings: settings)
+        // I pomalá kolona se stavem automotive musí ponechat jízdu otevřenou.
+        for second in stride(from: 0.0, through: 7_200, by: 10) {
+            let speed = second.truncatingRemainder(dividingBy: 600) < 120 ? 0.0 : 90.0
+            #expect(detector.observe(point(second, speed: speed), motion: motion(.automotive),
+                                     now: origin.addingTimeInterval(second), isRecording: true) == nil)
+        }
+        #expect(!detector.hasStopReminder)
+    }
+
+    @Test func gpsOutageAfterReminderRequiresNewFullStopConfirmation() throws {
+        var settings = DetectionSettings()
+        settings.stopNotificationEnabled = true
+        var detector = try DrivingDetector(settings: settings)
+        for second in stride(from: 0.0, through: 60, by: 10) {
+            let event = detector.observe(point(second, speed: 0), motion: motion(.stationary),
+                                         now: origin.addingTimeInterval(second), isRecording: true)
+            #expect(event == (second == 60 ? .stopReminder : nil))
+        }
+        #expect(detector.hasStopReminder)
+        // Pět minut bez vzorků se nesmí započítat jako pozorované zastavení.
+        var events: [DrivingEvent] = []
+        for second in stride(from: 360.0, through: 540, by: 10) {
+            if let event = detector.observe(point(second, speed: 0), motion: motion(.stationary),
+                                            now: origin.addingTimeInterval(second), isRecording: true) {
+                events.append(event)
+            }
+            if second == 360 { #expect(!detector.hasStopReminder) }
+            if second < 420 { #expect(events.isEmpty) }
+        }
+        #expect(events == [.stopReminder, .provisionalEnd(at: origin.addingTimeInterval(540))])
+    }
+
+    @Test func movingAgainResetsReminderAndStopDuration() throws {
+        var settings = DetectionSettings()
+        settings.stopNotificationEnabled = true
+        var detector = try DrivingDetector(settings: settings)
+        var events: [DrivingEvent] = []
+        for second in stride(from: 0.0, through: 180, by: 10) {
+            let moving = second == 80
+            if let event = detector.observe(point(second, speed: moving ? 30 : 0),
+                                            motion: motion(moving ? .automotive : .stationary),
+                                            now: origin.addingTimeInterval(second), isRecording: true) {
+                events.append(event)
+            }
+            if moving { #expect(!detector.hasStopReminder) }
+        }
+        // Druhé zastavení začíná až v 90 s; původní čas nesmí ukončit jízdu v 180 s.
+        #expect(events == [.stopReminder, .stopReminder])
+        #expect(detector.hasStopReminder)
     }
 }
