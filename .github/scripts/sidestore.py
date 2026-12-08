@@ -11,7 +11,7 @@ from zipfile import ZipFile
 
 
 BUNDLE_ID = "cz.simek.tachosmirak"
-ASSETS = Path("MyApp/Assets.xcassets")
+ASSETS = Path("TACHOŠMÍRÁK/Assets.xcassets")
 
 
 def version_tuple(version):
@@ -23,7 +23,7 @@ def version_tuple(version):
 def set_build_versions():
     settings = next(
         entry["buildSettings"] for entry in json.load(sys.stdin)
-        if entry["target"] == "MyApp"
+        if entry["target"] == "TACHOŠMÍRÁK"
     )
     major, minor, patch = version_tuple(settings["MARKETING_VERSION"])
     run_number = int(os.environ["GITHUB_RUN_NUMBER"])

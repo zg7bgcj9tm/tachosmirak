@@ -609,3 +609,102 @@ struct HistoryAndNotificationTests {
         #expect(f.recorder.completedCount == 3)
     }
 }
+
+@MainActor
+struct DetectionSettingsRecordingTests {
+    @Test func savesThresholdsAndPreservesTripsAndNotificationChoice() async throws {
+        let f = try RecordingFixture()
+        let trip = Trip(startedAt: f.clock, endedAt: f.clock.addingTimeInterval(60))
+        try await f.store.saveTrip(trip)
+        var initial = DetectionSettings()
+        initial.stopNotificationEnabled = true
+        try await f.store.saveSettings(initial)
+        f.recorder.load()
+        await f.recorder.waitForPendingOperations()
+        var updated = DetectionSettings()
+        updated.drivingSpeedKmh = 35
+        var saved = false
+        f.recorder.saveDetectionSettings(updated) { saved = $0 }
+        #expect(f.recorder.isBusy)
+        #expect(!f.recorder.canStart)
+        await f.recorder.waitForPendingOperations()
+        #expect(saved)
+        let archive = try await LocalTripStore(directory: f.directory).load()
+        #expect(archive.settings.drivingSpeedKmh == 35)
+        #expect(archive.settings.stopNotificationEnabled)
+        #expect(archive.trips == [trip])
+        #expect(f.notifications.requests == 0)
+    }
+
+    @Test func settingsAreBlockedDuringManualAutomaticAndBackgroundSessions() async throws {
+        let f = try RecordingFixture()
+        var updated = DetectionSettings()
+        updated.drivingSpeedKmh = 35
+        var saved = true
+        f.recorder.saveDetectionSettings(updated) { saved = $0 }
+        #expect(!saved)
+        await f.loadAndStart()
+        f.recorder.saveDetectionSettings(updated) { saved = $0 }
+        #expect(!saved)
+        f.recorder.finish()
+        await f.recorder.waitForPendingOperations()
+        f.recorder.enableAutomatic()
+        f.recorder.saveDetectionSettings(updated) { saved = $0 }
+        #expect(!saved)
+        f.recorder.disableAutomatic()
+        f.recorder.setForeground(false)
+        f.recorder.saveDetectionSettings(updated) { saved = $0 }
+        #expect(!saved)
+        #expect(f.recorder.settings == DetectionSettings())
+    }
+
+    @Test func invalidSettingsAndFailedWritesKeepOriginalValues() async throws {
+        let f = try RecordingFixture()
+        try await f.store.saveSettings(DetectionSettings())
+        f.recorder.load()
+        await f.recorder.waitForPendingOperations()
+        var updated = DetectionSettings()
+        updated.provisionalEndSeconds = 20
+        var saved = true
+        f.recorder.saveDetectionSettings(updated) { saved = $0 }
+        #expect(!saved)
+        #expect(f.recorder.settingsIssue != nil)
+        let file = f.directory.appendingPathComponent("archive.json")
+        let original = try Data(contentsOf: file)
+        let broken = Data("corrupt".utf8)
+        try broken.write(to: file)
+        updated = DetectionSettings()
+        updated.drivingSpeedKmh = 35
+        f.recorder.saveDetectionSettings(updated) { saved = $0 }
+        await f.recorder.waitForPendingOperations()
+        #expect(!saved)
+        #expect(f.recorder.settings == DetectionSettings())
+        #expect(try Data(contentsOf: file) == broken)
+        #expect(!f.recorder.isBusy)
+        try original.write(to: file)
+        f.recorder.saveDetectionSettings(updated) { saved = $0 }
+        await f.recorder.waitForPendingOperations()
+        #expect(saved)
+        #expect(f.recorder.settingsIssue == nil)
+    }
+
+    @Test func savedThresholdIsUsedByNextAutomaticSession() async throws {
+        let f = try RecordingFixture()
+        f.recorder.load()
+        await f.recorder.waitForPendingOperations()
+        var updated = DetectionSettings()
+        updated.movementConfirmationSeconds = 10
+        f.recorder.saveDetectionSettings(updated) { _ in }
+        await f.recorder.waitForPendingOperations()
+        f.recorder.enableAutomatic()
+        let origin = f.clock
+        f.motion.onEvidence?(MotionEvidence(kind: .automotive, receivedAt: origin))
+        for second in [0.0, 10.0] {
+            f.clock = origin.addingTimeInterval(second)
+            f.source.onPoints?([RoutePoint(latitude: 48, longitude: 17, timestamp: f.clock,
+                horizontalAccuracy: 5, speedMetersPerSecond: 10)])
+            await f.recorder.waitForPendingOperations()
+        }
+        #expect(f.recorder.activeTrip?.startedAt == origin)
+    }
+}

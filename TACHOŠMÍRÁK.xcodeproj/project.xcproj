@@ -11,22 +11,22 @@
     ],
   },
   "files": [
-    { "kind": "folder", "path": "MyApp", "target-membership": [ "MyApp" ] },
+    { "kind": "folder", "path": "TACHOŠMÍRÁK", "target-membership": [ "TACHOŠMÍRÁK" ] },
     { "kind": "folder", "path": "MyAppTests", "target-membership": [ "MyAppTests" ] },
     {
       "kind": "group",
       "name": "Products",
       "children": [
-        { "path": "<PRODUCTS>/MyApp.app", "id": "000000000000000000000120", "type": "wrapper.application", "index": false },
+        { "path": "<PRODUCTS>/TACHOŠMÍRÁK.app", "id": "000000000000000000000120", "type": "wrapper.application", "index": false },
         { "path": "<PRODUCTS>/MyAppTests.xctest", "id": "C082D06230C491BC00AD4E90", "type": "wrapper.cfbundle", "index": false },
       ],
     },
   ],
   "targets": [
     {
-      "name": "MyApp",
+      "name": "TACHOŠMÍRÁK",
       "id": "000000000000000100000000",
-      "product": "Products/MyApp.app",
+      "product": "Products/TACHOŠMÍRÁK.app",
       "product-type": "application",
       "build-phases": [
         "compile-sources",
@@ -58,8 +58,9 @@
         "INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone": "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight",
         "LD_RUNPATH_SEARCH_PATHS": "@executable_path/Frameworks",
         "LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]": "@executable_path/../Frameworks",
-        "MARKETING_VERSION": "0.0.6",
+        "MARKETING_VERSION": "0.0.7",
         "PRODUCT_BUNDLE_IDENTIFIER": "cz.simek.tachosmirak",
+        "PRODUCT_MODULE_NAME": "MyApp",
         "PRODUCT_NAME": "$(TARGET_NAME)",
         "REGISTER_APP_GROUPS": "YES",
         "SDKROOT": "auto",
@@ -78,7 +79,7 @@
       "product": "Products/MyAppTests.xctest",
       "product-type": "bundle.unit-test",
       "dependencies": [
-        "MyApp",
+        "TACHOŠMÍRÁK",
       ],
       "build-phases": [
         "compile-sources",
@@ -103,7 +104,7 @@
         "SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY": "YES",
         "SWIFT_VERSION": "5.0",
         "TARGETED_DEVICE_FAMILY": "1,2,7",
-        "TEST_HOST": "$(BUILT_PRODUCTS_DIR)/MyApp.app/MyApp",
+        "TEST_HOST": "$(BUILT_PRODUCTS_DIR)/TACHOŠMÍRÁK.app/TACHOŠMÍRÁK",
         "XROS_DEPLOYMENT_TARGET": "27.2",
       },
     },

@@ -14,6 +14,7 @@ final class RecordingController {
     var completedCount: Int { completedTrips.count }
     private(set) var settings = DetectionSettings()
     private(set) var notificationIssue: LocalizedStringResource?
+    private(set) var settingsIssue: LocalizedStringResource?
     private(set) var isLoaded = false
     private(set) var isBusy = false
     private(set) var wantsRecording = false
@@ -185,9 +186,50 @@ final class RecordingController {
         }
     }
 
-    var canChangeNotifications: Bool {
+    var canChangeNotifications: Bool { canChangeSettings }
+
+    var canChangeSettings: Bool {
         isLoaded && !isBusy && !storageFailed && isForeground
             && activeTrip == nil && !automaticEnabled
+    }
+
+    func saveDetectionSettings(_ proposed: DetectionSettings, completion: @escaping (Bool) -> Void) {
+        guard canChangeSettings else {
+            settingsIssue = "Nastavení lze uložit pouze bez rozpracované jízdy a při vypnuté detekci."
+            completion(false)
+            return
+        }
+        var updated = proposed
+        // Formulář prahů nesmí obejít samostatnou žádost o oprávnění k oznámením.
+        updated.stopNotificationEnabled = settings.stopNotificationEnabled
+        do {
+            try updated.validate()
+        } catch {
+            settingsIssue = "Nastavení není platné. Zkontroluj rychlosti a pořadí časových prahů."
+            completion(false)
+            return
+        }
+        settingsIssue = nil
+        isBusy = true
+        enqueue { [self] in
+            defer { isBusy = false }
+            do {
+                try await persistSettings(updated)
+                completion(true)
+            } catch {
+                settingsIssue = "Nastavení se nepodařilo uložit. Původní hodnoty zůstaly platné. Zkus uložení znovu."
+                completion(false)
+            }
+        }
+    }
+
+    private func persistSettings(_ updated: DetectionSettings) async throws {
+        guard let store else { throw CocoaError(.fileNoSuchFile) }
+        let updatedDetector = try DrivingDetector(settings: updated)
+        try await store.saveSettings(updated)
+        settings = updated
+        detector = updatedDetector
+        resetDetection()
     }
 
     func setStopNotificationsEnabled(_ enabled: Bool) {
@@ -196,17 +238,13 @@ final class RecordingController {
         enqueue { [self] in
             defer { isBusy = false }
             do {
-                guard let store else { return }
                 if enabled, try await !notifications.requestPermission() {
                     notificationIssue = "Oznámení nejsou povolena. Povol je v Nastavení → Oznámení → Tachošmírák."
                     return
                 }
                 var updated = settings
                 updated.stopNotificationEnabled = enabled
-                try await store.saveSettings(updated)
-                settings = updated
-                detector = try DrivingDetector(settings: updated)
-                resetDetection()
+                try await persistSettings(updated)
                 notificationIssue = nil
             } catch {
                 notificationIssue = "Nastavení oznámení se nepodařilo uložit nebo povolit. Záznam jízd zůstává dostupný."

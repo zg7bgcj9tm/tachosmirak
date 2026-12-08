@@ -1,6 +1,25 @@
 # Stav projektu
 
-Aktualizováno: 2026-12-06. Etapa: 0.0.6.
+Aktualizováno: 2026-12-08. Verze aplikace: 0.0.7.
+
+## Etapa 0.0.7
+
+- Přidán formulář Nastavení detekce, kontrola hodnot, obnova prahů a výslovné lokální uložení. Prahy se mění jen mimo záznam/detekci; chyby zápisu zachovávají původní nastavení.
+- BuildProject: úspěch. RunAllTests: 67 úspěšných, 0 neúspěšných, 0 přeskočených, 0 neprovedených.
+- Nové testy: české desetinné číslo a minuty, vadné vstupy, vztahy prahů, výchozí hodnoty, zachování historie/volby oznámení, blokace za jízdy a na pozadí, selhání a opakování zápisu, nový práh použitý detektorem.
+- Majitel dne 2026-12-07 potvrdil úspěšný ruční test předchozí verze na iPhonu: záznam při zamčení a rozpoznání začátku/konce. Podrobný protokol, model telefonu a měření spotřeby nebyly dodány. Oznámení tím nejsou samostatně ověřena.
+- Simulátor iPhone 17: šest polí a jednotky čitelné, klávesnice Hotovo i posouvání funkční; změna bez uložení zahozená, uložených 25,5 znovu načteno, vadná rychlost a prázdné pole blokují uložení. Výchozí prahy obnoveny a opětovně ověřeny.
+- Tlačítko Uložit rozšířeno na šířku řádku; po opravě ověřena reakce na hitPoint zpřístupnění a návrat na úvod.
+- Blokace během jízdy ověřena jednotkovými testy; v UI simulátoru neprovedena kvůli nepovolené poloze.
+- Nové nastavení na fyzickém iPhonu zatím neověřeno.
+
+## Kontrola po přesunu projektu
+
+- Projekt a target TACHOŠMÍRÁK: opravená cesta testovací aplikace a stabilní název Swift modulu MyApp. Bundle ID zůstává cz.simek.tachosmirak.
+- BuildProject a všech 59 testů prošlo. Před opravou nástroj sestavení nevrátil protokol; tyto pokusy nejsou započtené jako úspěšné.
+- Opravené cesty ve workflow build-ios a generátoru SideStore; číslování a zdroj ověřeny na syntetickém IPA. Skutečné Release sestavení a GitHub Actions po přejmenování zatím neověřeny.
+- Workflow Swift nahrazeno testováním schématu TACHOŠMÍRÁK přes xcodebuild na simulátoru iPhone 17. Vzdálený výsledek se ověří po nahrání.
+- Změny zatím nejsou nahrané na GitHub. První výsledky majitele jsou uvedeny výše.
 
 ## Distribuce iOS
 
@@ -32,7 +51,7 @@ Aktualizováno: 2026-12-06. Etapa: 0.0.6.
 - RenderPreview: první pokus timeout, statický snímek ještě bez mapových dat. Interaktivní náhled na iPhone 18 Pro / iOS 27.2 následně úspěšně zobrazil podklad Apple Maps a dva úseky bez propojení mezery. Ukázková data nejsou uložená v deníku.
 - Simulátor: ruční start/stop zvýšil počet jízd z 10 na 11, česká data zobrazena správně. Původní chyba otevření detailu opravena a následně ověřena celá cesta úvod → historie → detail → seznam → úvod bez pádu. Detail bez GPS bodů ukazuje správné vysvětlení. Preference upozornění ověřena jako vypnutá.
 - Kontrola zapnutí oznámení přerušena kvůli neodpovídajícímu nástroji simulátoru; výsledek nelze považovat za úspěšný.
-- Fyzický iPhone, skutečné doručení/smazání oznámení při zamčení, GPS a Core Motion na pozadí, spotřeba a dlouhá jízda: neověřeno.
+- Podle majitele fungoval záznam při zamčení a start/konec jízdy. Skutečné doručení/smazání oznámení, spotřeba a dlouhá jízda zůstávají samostatně neověřené.
 - GitHub Actions nejsou tímto místním sestavením ověřeny.
 
 ## Známá omezení
@@ -41,7 +60,7 @@ Aktualizováno: 2026-12-06. Etapa: 0.0.6.
 - Automatická detekce používá polohu i mezi jízdami, nutné změřit spotřebu.
 - Mapový podklad vyžaduje dostupné služby Apple Maps; offline zobrazení není garantované. Archiv jízd se neodesílá.
 - Oznámení podléhají oprávnění, Soustředění a nastavení iOS. Zapnutá preference není důkaz dostupného systémového oprávnění.
-- Číselné parametry zatím přes API; v UI pouze volba tichého upozornění.
+- Nastavení je experimentální; kontrola formátu a vztahů hodnot negarantuje spolehlivost detekce při libovolných prazích.
 - Limit 10 000 bodů na jízdu, přepis celého JSON a možné ztracení dosud neuložených bodů při ukončení procesu.
 - Vzdálenost je odhad z GPS; trvání zahrnuje přestávky. Spojení neurčuje řidiče ani stejné vozidlo.
 - Minimum iOS 27.2; instalace a podepisování na osobním iPhonu zatím neověřené.
@@ -49,4 +68,4 @@ Aktualizováno: 2026-12-06. Etapa: 0.0.6.
 
 ## Další úkol
 
-Ověřit verzi 0.0.6 na iPhonu podle README: záznam při zamčení, přehled skutečné trasy a volitelné tiché upozornění. Navržená etapa 0.0.7 bude řešit výsledky testu a spotřebu; zahájit až na další pokyn majitele.
+Ověřit na iPhonu změnu a opětovné načtení nastavení, návrat bez uložení a obnovení prahů podle README. Etapu 0.0.8 zahájit až na další pokyn majitele.

@@ -2,25 +2,25 @@
 
 Osobní automatický deník jízd autem pro iPhone. Cílem je rozpoznat začátek a konec jízdy, zaznamenat trasu na pozadí a nabídnout přehled po zaparkování. Historie bude uložena pouze lokálně.
 
-Verze 0.0.6 nabízí ruční záznam a volitelnou experimentální automatickou detekci pomocí polohy a Core Motion. Příjem polohy spuštěný v otevřené aplikaci pokračuje i na pozadí. Navazující automatické jízdy posuzuje podle časového okna a blízkosti polohy. Přidává seznam uložených jízd, detail s mapou a volitelná tichá upozornění. Skutečné chování při zamčení, doručení oznámení a spotřebu je nutné ověřit na iPhonu.
+Verze 0.0.7 nabízí ruční záznam a volitelnou experimentální automatickou detekci pomocí polohy a Core Motion. Příjem polohy spuštěný v otevřené aplikaci pokračuje i na pozadí. Navazující automatické jízdy posuzuje podle časového okna a blízkosti polohy. Přidává seznam uložených jízd, detail s mapou a volitelná tichá upozornění. Skutečné chování při zamčení, doručení oznámení a spotřebu je nutné ověřit na iPhonu.
 
 ## Struktura
 
-- `MyApp/MyApp.swift`: vstupní bod aplikace.
-- `MyApp/ContentView.swift`: úvodní obrazovka s ikonou auta v záhlaví; verze se čte z metadat aplikace.
-- `MyApp/Assets.xcassets`: vizuální prostředky, včetně hlavní ikony `AppIcon` s autem dodaným majitelem.
-- `MyApp/Models/Trip.swift`: identita jízdy, začátek, volitelný konec a kontrola časů.
-- `MyApp/Models/RoutePoint.swift`: bod trasy a filtr kvality polohy.
-- `MyApp/Models/DetectionSettings.swift`: experimentální parametry a kontrola jejich platnosti.
-- `MyApp/Persistence/LocalTripStore.swift`: čtení a změny archivu přes actor.
-- `MyApp/Recording/LocationSource.swift`: Core Location a žádost o oprávnění.
-- `MyApp/Recording/RecordingController.swift`: ruční záznam, obnova jízdy a propojení s UI.
-- `MyApp/Detection/`: stavový automat, zdroj Core Motion a ovládání automatického režimu.
-- `MyApp/History/`: přehled jízd, detail a výpočet vzdálenosti uvnitř zaznamenaných úseků.
-- `MyApp/Notifications/`: tiché lokální upozornění a jeho ovládání.
+- `TACHOŠMÍRÁK/MyApp.swift`: vstupní bod aplikace.
+- `TACHOŠMÍRÁK/ContentView.swift`: úvodní obrazovka s ikonou auta v záhlaví; verze se čte z metadat aplikace.
+- `TACHOŠMÍRÁK/Assets.xcassets`: vizuální prostředky, včetně hlavní ikony `AppIcon` s autem dodaným majitelem.
+- `TACHOŠMÍRÁK/Models/Trip.swift`: identita jízdy, začátek, volitelný konec a kontrola časů.
+- `TACHOŠMÍRÁK/Models/RoutePoint.swift`: bod trasy a filtr kvality polohy.
+- `TACHOŠMÍRÁK/Models/DetectionSettings.swift`: experimentální parametry a kontrola jejich platnosti.
+- `TACHOŠMÍRÁK/Persistence/LocalTripStore.swift`: čtení a změny archivu přes actor.
+- `TACHOŠMÍRÁK/Recording/LocationSource.swift`: Core Location a žádost o oprávnění.
+- `TACHOŠMÍRÁK/Recording/RecordingController.swift`: ruční záznam, obnova jízdy a propojení s UI.
+- `TACHOŠMÍRÁK/Detection/`: stavový automat, zdroj Core Motion a ovládání automatického režimu.
+- `TACHOŠMÍRÁK/History/`: přehled jízd, detail a výpočet vzdálenosti uvnitř zaznamenaných úseků.
+- `TACHOŠMÍRÁK/Notifications/`: tiché lokální upozornění a jeho ovládání.
 - `MyAppTests/RouteSummaryTests.swift`, `MyAppTests/MyAppTests.swift`, `RecordingTests.swift`, `DrivingDetectorTests.swift`, `TripContinuationTests.swift`: testy ve Swift Testing.
 - `Configuration/Info.plist`: režim polohy na pozadí, sloučený s generovanými metadaty při sestavení.
-- `Untitled Project.xcodeproj`: stávající projekt Xcode, schéma a target `MyApp`.
+- `TACHOŠMÍRÁK.xcodeproj`: stávající projekt Xcode, schéma a target `TACHOŠMÍRÁK`.
 - Dokumentace v kořeni: pravidla, plán, změny a aktuální stav.
 
 ## Lokální data a nastavení
@@ -31,7 +31,14 @@ Archiv má verzi schématu 3, stabilní UUID jízd, body trasy a nastavení. Sch
 
 Výchozí parametry: jízda 20 km/h, potvrzení pohybu 20 s, zastavení 3 km/h, upozornění po 60 s (vypnuto), předběžný konec po 180 s a spojování do 900 s. Všechny lze změnit v hodnotě `DetectionSettings` a uložit přes `saveSettings`. Rychlosti musí být konečné, mez zastavení nezáporná a nižší než mez jízdy; časy kladné a konečné, upozornění před předběžným koncem a předběžný konec před koncem okna spojování.
 
-Číselné parametry zatím nemají formulář; zapnutí/vypnutí tichého upozornění lze změnit na úvodní obrazovce. Automatická detekce načítá uložené parametry při načtení deníku; po změně přes API aplikaci znovu spusť. Ruční záznam detekční prahy nepoužívá.
+Na úvodní obrazovce otevři **Nastavení detekce**. Formulář umožňuje změnit šest číselných prahů; rychlosti zadávej v km/h, časy v sekundách a okno spojení v minutách. Přijímá desetinnou čárku i tečku. Ruční záznam detekční prahy nepoužívá.
+
+1. Před vyjetím ukonči případnou rozpracovanou jízdu a vypni automatickou detekci.
+2. Uprav hodnoty. Neplatné číslo nebo pořadí prahů zabrání uložení a zobrazí vysvětlení.
+3. Klepni na **Uložit nastavení**. Po úspěšném zápisu se vrátíš na úvod; další detekce použije nové hodnoty bez restartu aplikace. Při chybě zápisu zůstávají platné původní hodnoty.
+4. Návrat šipkou zpět bez uložení změny zahodí. **Obnovit výchozí prahy** pouze vyplní původní čísla do formuláře; i potom je nutné uložit.
+
+Zapnutí tichého upozornění se ovládá samostatně na úvodní obrazovce. Formulář ani obnova prahů tuto volbu nemění a nevyžadují nové oprávnění. Prahy jsou experimentální, rychlost samotná nestačí a výpadek GPS není zastavení.
 
 ## Experimentální automatická detekce
 
@@ -102,20 +109,20 @@ Archiv na iOS používá ochranu souboru dostupnou po prvním odemčení až do 
 
 Ověřeno sestavení v Xcode 27.2 (27B52) pro simulátor iPhone 17 s iOS 27.2. Současné minimum projektu je iOS 27.2. Kompatibilitu se starším iOS je nutné upravit a ověřit v samostatném kroku podle testovacího telefonu.
 
-1. Otevři `Untitled Project.xcodeproj` v Xcode.
-2. Nahoře vyber schéma `MyApp` a simulátor `iPhone 17`.
+1. Otevři `TACHOŠMÍRÁK.xcodeproj` v Xcode.
+2. Nahoře vyber schéma `TACHOŠMÍRÁK` a simulátor `iPhone 17`.
 3. Stiskni Cmd+R pro sestavení a spuštění.
 
 ## Spuštění na skutečném iPhonu
 
 1. Připoj iPhone kabelem k Macu, odemkni jej a potvrď důvěru počítači, pokud se zobrazí dotaz.
 2. V Xcode otevři Settings → Accounts a přidej svůj Apple účet, pokud tam ještě není.
-3. V navigátoru vyber projekt, potom TARGETS → MyApp → Signing & Capabilities.
+3. V navigátoru vyber projekt, potom TARGETS → TACHOŠMÍRÁK → Signing & Capabilities.
 4. Zapni Automatically manage signing a vyber svůj Team (případně Personal Team). Pokud Xcode oznámí kolizi identifikátoru, zadej unikátní Bundle Identifier, například `cz.tvojejmeno.tachosmirak`.
 5. Na iPhonu zapni Nastavení → Soukromí a zabezpečení → Režim vývojáře (Developer Mode). Pokud je vyžadován restart, restartuj a potvrď zapnutí.
 6. V horní liště Xcode vyber svůj iPhone místo simulátoru. Pokud není dostupný, zkontroluj Window → Devices and Simulators a dokonči párování. Telefon musí splňovat minimální verzi iOS uvedenou výše.
 7. Stiskni Cmd+R a vyčkej na instalaci. Pokud telefon vyžaduje důvěru vývojářskému profilu, potvrď ji v Nastavení → Obecné → VPN a správa zařízení.
-8. Ověř název Tachošmírák, verzi 0.0.6 a stav „Připraveno k ručnímu záznamu“. Proveď nejprve krátký test na místě nebo při chůzi podle postupu výše, nikoli při obsluze telefonu za volantem.
+8. Ověř název Tachošmírák, verzi 0.0.7 a stav „Připraveno k ručnímu záznamu“. Proveď nejprve krátký test na místě nebo při chůzi podle postupu výše, nikoli při obsluze telefonu za volantem.
 9. Zkus tmavý režim, otočení telefonu a větší text v Nastavení → Zpřístupnění → Displej a velikost textu. Text musí být čitelný; obsah lze posouvat.
 
 Podepisování a spuštění na osobním iPhonu zatím nebylo ověřeno. Případnou chybu Xcode předej v přesném znění.
@@ -130,7 +137,7 @@ Aktualizuj přes stávající instalaci se stejným Apple účtem a týmem pro p
 
 ## Ověření a Git
 
-V Xcode vyber schéma MyAppTests, simulátor iPhone 17 a stiskni Cmd+U. Pro běžné spuštění vrať schéma MyApp. Testy používají vlastní dočasné adresáře a falešný zdroj polohy. Ověřují parametry, ukládání, migraci, filtr GPS, oprávnění, ruční start/stop, obnovu jízdy, chyby a přechod na pozadí. Nenahrazují měření skutečné GPS ani spotřeby. Aktuální výsledky viz STATUS.md.
+V Xcode vyber schéma TACHOŠMÍRÁK, simulátor iPhone 17 a stiskni Cmd+U. Schéma obsahuje target MyAppTests; běžné spuštění je Cmd+R. Testy používají vlastní dočasné adresáře a falešný zdroj polohy. Ověřují parametry, ukládání, migraci, filtr GPS, oprávnění, ruční start/stop, obnovu jízdy, chyby a přechod na pozadí. Nenahrazují měření skutečné GPS ani spotřeby. Aktuální výsledky viz STATUS.md.
 
 Výchozí větev repozitáře [zg7bgcj9tm/tachosmirak](https://github.com/zg7bgcj9tm/tachosmirak) je `main`. SideStore potřebuje veřejně dostupný zdroj a IPA. Historie jízd z telefonu není součástí repozitáře.
 

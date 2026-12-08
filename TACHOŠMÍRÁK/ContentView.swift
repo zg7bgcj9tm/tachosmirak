@@ -15,6 +15,13 @@ struct ContentView: View {
                     Label("Uložené jízdy (\(recorder.completedCount))", systemImage: "list.bullet.rectangle")
                 }
                 .buttonStyle(.bordered)
+                NavigationLink {
+                    DetectionSettingsView(recorder: recorder)
+                } label: {
+                    Label("Nastavení detekce", systemImage: "gearshape")
+                }
+                .buttonStyle(.bordered)
+                .disabled(!recorder.isLoaded)
                 RecordingControls(recorder: recorder)
                 AutomaticControls(recorder: recorder)
                 NotificationControls(recorder: recorder)

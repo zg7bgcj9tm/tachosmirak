@@ -1,5 +1,24 @@
 # Historie změn
 
+## Příprava distribuce 0.0.7 – 2026-12-08
+
+- Nahrazeno neplatné workflow swift build/test kontrolou projektu Xcode; zahrnuto přejmenování projektu a distribučních cest.
+- Před nahráním opět úspěšné sestavení a 67 místních testů.
+
+## 0.0.7 – 2026-12-07
+
+- Nastavení šesti detekčních prahů s jednotkami, desetinnou čárkou i tečkou a validací čísel i pořadí časů.
+- Výslovné uložení, návrat bez změn a obnovení výchozích prahů; zachování samostatné volby upozornění.
+- Úpravy pouze při vypnuté detekci, bez rozpracované jízdy a v popředí. Chyba zápisu zachová původní hodnoty.
+- Sdílené ukládání nastavení a upozornění, bez změny schématu archivu.
+- BuildProject a všech 67 testů prošlo. Majitel potvrdil úspěšný test předchozí verze na iPhonu (trasa při zamčení, začátek a konec jízdy); nejde o měření spotřeby ani ověření všech situací.
+
+## Příprava další etapy – 2026-12-07
+
+- Dokončena návaznost na přejmenování projektu a aplikace na TACHOŠMÍRÁK: opraven TEST_HOST, zachován modul MyApp pro existující testy.
+- Aktualizovány cesty projektu, schéma, produkt a katalog ikon ve workflow a generátoru SideStore.
+- Sestavení přes Xcode a 59 testů úspěšné. Číslování a generování zdroje ověřeno se syntetickým IPA; nový distribuční běh zatím neproveden.
+
 ## 0.0.6 – 2026-12-06
 
 - Přidána hlavní ikona aplikace z obrázku majitele v AppIcon.appiconset. Přiřazení dokončeno ručně v Xcode; ikona zahrnuta do sestavené aplikace.
