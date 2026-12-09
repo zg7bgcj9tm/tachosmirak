@@ -174,3 +174,13 @@ Přípravu i kontrolu prováděj pouze při bezpečném stání. Za jízdy telef
 6. Po ukončení jízdy aplikaci zavři a znovu otevři. Ověř historii a nastavení. Neodinstalovávej ji.
 
 Výsledek zaznamenej pro každý scénář jako prošlo / selhalo / neprovedeno. Při problému napiš očekávaný a skutečný výsledek, přibližné časy, verzi a stav oprávnění. Přesnou trasu ani adresy není nutné sdílet. Zkoušku spotřeby opakuj za srovnatelných podmínek; jeden průjezd není měření dlouhodobé spolehlivosti.
+
+## Ruční instalace lokálního IPA
+
+Při výpadku GitHub runneru je připraveno `build/distribution-local-0.0.18/TachoSpy.ipa` (0.0.18, build 12, iOS 27.2 nebo novější). Soubor není v Gitu ani ve veřejném zdroji SideStore.
+
+1. Na Macu otevři uvedenou složku ve Finderu a přenes TachoSpy.ipa přes AirDrop do iPhonu, případně přes iCloud Drive. Ulož jej do aplikace Soubory.
+2. V SideStore otevři My Apps, klepni na + a vyber TachoSpy.ipa. Použij stejný Apple účet jako pro stávající instalaci.
+3. Původní aplikaci nemaž. Po instalaci ověř TachoSpy, verzi 0.0.18, historii a nastavení. Pokud SideStore nabídne samostatnou aplikaci místo aktualizace, zachovej původní a nejprve ověř identifikátor/podpis.
+
+IPA není podepsané; SideStore jej podepíše při instalaci. Číslo odpovídá distribučnímu běhu 11; základní vývojová verze v Xcode zůstává 0.0.7.

@@ -1,5 +1,7 @@
 # Plán vývoje
 
+- **Distribuce 2026-12-09:** lokální IPA 0.0.18 připraveno; zbývá instalace na iPhonu a obnovení vzdáleného sestavení (GitHub nepřidělil runner).
+
 - **TachoSpy – přejmenování (2026-12-08):** aplikace, projekt, modul, schéma, zdroje a distribuce přejmenovány; sestavení a 67 testů prošlo. Zbývají interní targety v Xcode a publikování nové verze.
 
 - **0.0.1 – základ (hotovo):** úvodní obrazovka, verze, dokumentace, místní Git, sestavení a spuštění v simulátoru. Ruční kontrola na iPhonu čeká na majitele.

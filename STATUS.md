@@ -1,6 +1,15 @@
 # Stav projektu
 
-Aktualizováno: 2026-12-08. Verze aplikace: 0.0.7.
+Aktualizováno: 2026-12-09. Verze aplikace: 0.0.7.
+
+## Distribuce – 2026-12-09
+
+- Zdrojové změny TachoSpy a 70 testů jsou na GitHubu v commitu 9ea7908.
+- Dva pokusy GitHub Actions nepřidělily hosted runner; kompilace tam nezačala. Poslední veřejné vydání při kontrole: ios-9 / 0.0.15.
+- Opraven PRODUCT_NAME na TachoSpy; původní název výstupu neodpovídal balicímu workflow.
+- Lokální Release pro iPhone úspěšný, IPA build/distribution-local-0.0.18/TachoSpy.ipa: verze 0.0.18, build 12, minimum iOS 27.2. Bundle ID a ikona ověřeny, ZIP bez poškození.
+- BuildProject a všech 70 testů po opravě prošlo. Instalace IPA na telefonu zatím neověřena.
+- IPA je lokální a nepodepsané; podpis provede SideStore. Připojení GitHub neposkytuje nástroj k nahrání binárního Release assetu.
 
 ## Etapa 0.0.8 – automatická část dokončena
 

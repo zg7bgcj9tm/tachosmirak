@@ -1,5 +1,11 @@
 # Historie změn
 
+## Lokální distribuce – 2026-12-09
+
+- Opraven název produktu na TachoSpy pro balení IPA.
+- Release IPA 0.0.18 (12) vytvořeno a zkontrolováno lokálně; sestavení a 70 testů prošlo.
+- GitHub ani při opakování nepřidělil runner. Doplněn postup ruční instalace přes SideStore; instalace na telefonu neověřena.
+
 ## 0.0.8 – automatická část ověřování, 2026-12-08
 
 - Tři regresní scénáře: dvouhodinová jízda s kolonou, nové potvrzování po GPS výpadku po upozornění a opakované zastavení po rozjezdu.
